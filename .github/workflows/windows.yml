@@ -159,6 +159,13 @@ jobs:
             $p.CloseMainWindow() | Out-Null
             if (-not $p.WaitForExit(20000)) { throw "app did not close" }
           }
+          # First-run installer: CPU/GPU choice and the download screen (preview: nothing is downloaded).
+          foreach ($mode in @("choice", "progress")) {
+            $a = @("--install-preview"); if ($mode -eq "progress") { $a += "progress" }
+            $p = Start-Process $exe -ArgumentList $a -PassThru; Start-Sleep 10
+            $p.Refresh(); if ($p.HasExited) { Get-Content "$env:LOCALAPPDATA\Cicada\logs\cicada.log" -Tail 60; throw "installer preview exited" }
+            Shot "install-$mode"; Stop-Process -Id $p.Id; Start-Sleep 2
+          }
           # Every page (Ctrl+1..7) must render: dark, Russian.
           $s | Add-Member -Force UiLanguage "ru"; $s | ConvertTo-Json | Set-Content $cfg
           $p = Start-Process $exe -PassThru; Start-Sleep 12

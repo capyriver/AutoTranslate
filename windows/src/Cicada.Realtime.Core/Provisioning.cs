@@ -41,6 +41,33 @@ public sealed record InstallCheck(bool RuntimeOk, bool EngineOk, IReadOnlyList<s
         : MissingModels.Count > 0 ? "models: " + string.Join(", ", MissingModels) : null;
 }
 
+/// What gets installed for each hardware choice on the first-run screen.
+public static class InstallProfiles
+{
+    // GPU keeps the small CPU recognizer too: it is the fallback if CUDA runs out of memory.
+    public static readonly string[] Cpu = ["core", "mt-src", "mt", "asr-cpu"];
+    public static readonly string[] Gpu = ["core", "mt-src", "mt", "asr-cpu", "asr", "llm", "tts", "llama"];
+    public static string[] Groups(string profile) => profile == "gpu" ? Gpu : Cpu;
+
+    public static List<Component> Select(Manifest m, string profile)
+    {
+        var g = Groups(profile).ToHashSet();
+        return m.Components.Where(c => g.Contains(c.Group)).ToList();
+    }
+
+    /// Display rows: wheels collapse into one "runtime" row, model files into one row per model.
+    public static List<(string Key, long Bytes)> Summary(IEnumerable<Component> comps)
+    {
+        static string Key(Component c) => c.Group switch
+        {
+            "core" => c.Kind == "zip" ? "python" : "runtime",
+            "asr" => "asr-turbo", "asr-cpu" => "asr-small", "mt-src" or "mt" => "opus-mt",
+            "llm" => "llm", "tts" => "tts", "llama" => "llama", _ => c.Group,
+        };
+        return comps.GroupBy(Key).Select(g => (g.Key, g.Sum(c => c.Size))).ToList();
+    }
+}
+
 public sealed class Provisioner(AppPaths paths, Action<string>? log = null)
 {
     readonly Action<string> log = log ?? (_ => { });

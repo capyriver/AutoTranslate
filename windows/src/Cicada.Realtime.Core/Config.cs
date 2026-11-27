@@ -61,6 +61,7 @@ public sealed class AppConfig
     public bool SaveRecordings { get; set; }
     public bool Telemetry { get; set; }                        // always false: there is no telemetry
     public bool SetupCompleted { get; set; }
+    public string? InstallProfile { get; set; }                // "cpu" | "gpu", chosen on the first-run screen
     public string? BenchmarkSummary { get; set; }
 
     [JsonIgnore] public string? LoadProblem { get; private set; }
@@ -115,6 +116,7 @@ public sealed class AppConfig
         VoiceSpeed = Clamp(VoiceSpeed, 0.75, 1.35, "VoiceSpeed", f);
         VoicePitch = Clamp(VoicePitch, -4, 4, "VoicePitch", f);
         if (Telemetry) { Telemetry = false; f.Add("Telemetry"); }
+        if (InstallProfile is not (null or "cpu" or "gpu")) { InstallProfile = null; f.Add("InstallProfile"); }
         if (string.IsNullOrWhiteSpace(PushToTalkKey)) { PushToTalkKey = "RightCtrl"; f.Add("PushToTalkKey"); }
         return f;
     }

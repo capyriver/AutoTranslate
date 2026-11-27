@@ -48,7 +48,7 @@ sealed class Services
         EnsureEngineFiles();
         var py = Environment.GetEnvironmentVariable("CICADA_PYTHON") ?? Paths.Python;
         var dir = Environment.GetEnvironmentVariable("CICADA_ENGINE_DIR") ?? Paths.Engine;
-        return new EngineLaunch(py, dir, Paths.Models, Paths.Data, ForceCpu: Environment.GetEnvironmentVariable("CICADA_FORCE_CPU") == "1");
+        return new EngineLaunch(py, dir, Paths.Models, Paths.Data, ForceCpu: Environment.GetEnvironmentVariable("CICADA_FORCE_CPU") == "1" || Config.InstallProfile == "cpu");
     }
 
     (bool, string?) CheckInstall()
@@ -131,10 +131,27 @@ static class Program
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Write("fatal: " + e.ExceptionObject);
         TaskScheduler.UnobservedTaskException += (_, e) => { Log.Write("task: " + e.Exception.Message); e.SetObserved(); };
 
-        var main = new MainWindow(services);
         app.Exit += (_, _) => Shutdown(services);
-        int code = app.Run(main);
-        return code;
+        // First run (or an incomplete install): the CPU/GPU choice and the download come before the app.
+        services.EnsureEngineFiles();
+        bool needInstall = !services.Provisioner.Check(services.Config.Mode).Ready || args.Contains("--install-preview");
+        if (Environment.GetEnvironmentVariable("CICADA_PYTHON") is { } devPy && File.Exists(devPy)) needInstall = args.Contains("--install-preview");
+        if (needInstall)
+        {
+            app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            var install = new InstallWindow(services, preview: args.Contains("--install-preview"),
+                previewProgress: Array.IndexOf(args, "--install-preview") is var ip and >= 0 && ip + 1 < args.Length && args[ip + 1] == "progress");
+            install.Finished += ok =>
+            {
+                if (!ok) { app.Shutdown(); return; }
+                var main = new MainWindow(services);
+                app.MainWindow = main;
+                app.ShutdownMode = ShutdownMode.OnMainWindowClose;
+                main.Show();
+            };
+            return app.Run(install);
+        }
+        return app.Run(new MainWindow(services));
     }
 
     [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern bool AttachConsole(int pid);
@@ -295,7 +312,7 @@ static class Provision
         var manifest = mpath is not null ? Manifest.Parse(File.ReadAllText(mpath)) : Services.EmbeddedManifest();
         var report = new JsonObject { ["offline"] = offline, ["manifest"] = mpath ?? "embedded" };
         if (manifest is null) { Console.WriteLine("no manifest"); return 2; }
-        var groups = Arg("--groups")?.Split(',').ToHashSet();
+        var groups = Arg("--groups")?.Split(',').ToHashSet() ?? (Arg("--profile") is { } prof ? InstallProfiles.Groups(prof).ToHashSet() : null);
         var comps = manifest.Components.Where(c => groups is null || groups.Contains(c.Group)).ToList();
         var sw = Stopwatch.StartNew();
         using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromHours(3) };

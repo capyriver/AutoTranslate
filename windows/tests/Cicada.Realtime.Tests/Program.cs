@@ -200,6 +200,20 @@ await Test("provisioning: split offline archive is verified and unpacked in plac
     try { Provisioner.UnpackSplit(dir); Assert(false, "corrupt part accepted"); } catch (InvalidDataException) { }
 });
 
+await Test("install profiles: GPU is a superset of CPU, sizes add up", async () =>
+{
+    var m = new Manifest { Components = [
+        new Component { Id = "py", Kind = "zip", Group = "core", Size = 10 }, new Component { Id = "w", Kind = "wheel", Group = "core", Size = 100 },
+        new Component { Id = "s", Group = "asr-cpu", Size = 5 }, new Component { Id = "t", Group = "asr", Size = 50 },
+        new Component { Id = "q", Group = "llm", Size = 70 }, new Component { Id = "v", Group = "tts", Size = 30 }, new Component { Id = "o", Group = "mt-src", Size = 3 } ] };
+    var cpu = InstallProfiles.Select(m, "cpu"); var gpu = InstallProfiles.Select(m, "gpu");
+    Assert(cpu.Sum(c => c.Size) == 118 && gpu.Sum(c => c.Size) == 268, "sizes");
+    Assert(cpu.All(c => gpu.Contains(c)), "superset");
+    var rows = InstallProfiles.Summary(gpu).ToDictionary(r => r.Key, r => r.Bytes);
+    Assert(rows["runtime"] == 100 && rows["python"] == 10 && rows["asr-turbo"] == 50 && rows["opus-mt"] == 3, "summary rows");
+    await Task.CompletedTask;
+});
+
 await Test("provisioning: manifest round trip", async () =>
 {
     var m = new Manifest { Components = [new Component { Id = "a", Url = "https://x", Sha256 = "ab", Size = 3, Dest = "d" }] };

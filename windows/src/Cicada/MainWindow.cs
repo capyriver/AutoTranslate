@@ -76,7 +76,7 @@ sealed class MainWindow : Window
         {
             Navigate("dashboard");
             UpdateStatus();
-            if (!svc.Config.SetupCompleted) Dispatcher.BeginInvoke(() => new SetupWizard(svc) { Owner = this }.ShowDialog(), DispatcherPriority.Background);
+            if (!svc.Config.SetupCompleted) Dispatcher.BeginInvoke(() => new SetupWizard(svc, startAt: svc.Provisioner.Check(svc.Config.Mode).Ready ? 3 : 0) { Owner = this }.ShowDialog(), DispatcherPriority.Background);
         };
         Closing += (_, e) =>
         {
