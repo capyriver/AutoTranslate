@@ -25,5 +25,6 @@ dotnet publish windows/src/Cicada -c Release -r win-x64 -o "$out/app" -p:DebugTy
 cp "$out/app/Cicada.exe" "$out/Cicada.exe"
 # 4. Installer
 version=$(cat VERSION)
-makensis -V2 -DVERSION="$version" -DAPP_EXE="$(pwd)/$out/Cicada.exe" -DOUT="$(pwd)/$out/Cicada-Setup-x64.exe" -DROOT="$(pwd)" packaging/installer.nsi
+winpath() { if command -v cygpath >/dev/null; then cygpath -w "$1"; else echo "$1"; fi; }   # NSIS on Windows wants C:\ paths
+makensis -V2 -DVERSION="$version" -DAPP_EXE="$(winpath "$(pwd)/$out/Cicada.exe")" -DOUT="$(winpath "$(pwd)/$out/Cicada-Setup-x64.exe")" -DROOT="$(winpath "$(pwd)")" "$(winpath packaging/installer.nsi)"
 ls -la "$out"/*.exe

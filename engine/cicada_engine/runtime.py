@@ -164,6 +164,10 @@ class Runtime:
         for c in [env, self.p("bin", exe)]:
             if c and os.path.exists(c):
                 return c
+        # Release zips differ in layout (flat or one folder deep).
+        for root, _, files in os.walk(self.p("bin")):
+            if exe in files:
+                return os.path.join(root, exe)
         return None
 
     def _start_llama_server(self, exe: str, model: str, gpu: bool) -> str:
