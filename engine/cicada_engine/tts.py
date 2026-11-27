@@ -88,7 +88,10 @@ class QwenTTS:
             torch.set_num_threads(max(1, (os.cpu_count() or 4) - 1))
 
     def make_voice(self, wav: np.ndarray, rate: int, transcript: str | None, voice_id: str) -> Voice:
-        wav = audio.trim_silence(wav, rate)
+        trimmed = audio.trim_silence(wav, rate)
+        wav = trimmed if len(trimmed) >= rate else wav
+        if len(wav) < int(0.5 * rate):
+            raise ValueError("reference audio too short for a voice")
         wav = audio.normalize_loudness(wav, -20)
         mode = "icl" if transcript else "xvec"
         with self.lock, self.torch.inference_mode():
@@ -113,13 +116,25 @@ class QwenTTS:
         n_words = max(1, len(text.split()))
         # 12.5 codec frames a second; ~2.5 words a second spoken, generous x2 margin.
         budget = int(12.5 * (n_words / 2.5 * 2 + 1.5))
-        with self.lock, self.torch.inference_mode():
-            self.torch.manual_seed(self.seed)
-            wavs, sr = self.model.generate_voice_clone(
-                text=text, language=QWEN_LANG.get(lang, "Auto"),
-                voice_clone_prompt=voice.prompt_x if (voice.mode == "icl" and n_words < 4 and voice.prompt_x) else voice.prompt,
-                max_new_tokens=budget, do_sample=True, temperature=0.7, top_k=30, top_p=0.95,
-                subtalker_temperature=0.7, subtalker_top_k=30, repetition_penalty=1.1)
+        prompt = voice.prompt_x if (voice.mode == "icl" and n_words < 4 and voice.prompt_x) else voice.prompt
+        last: Exception | None = None
+        for attempt in range(3):
+            try:
+                with self.lock, self.torch.inference_mode():
+                    self.torch.manual_seed(self.seed + attempt)
+                    wavs, sr = self.model.generate_voice_clone(
+                        text=text, language=QWEN_LANG.get(lang, "Auto"), voice_clone_prompt=prompt,
+                        max_new_tokens=budget, do_sample=True, temperature=0.7 + 0.1 * attempt, top_k=30, top_p=0.95,
+                        subtalker_temperature=0.7, subtalker_top_k=30, repetition_penalty=1.1)
+                if len(wavs[0]) >= 0.15 * sr:
+                    break
+                last = RuntimeError("synthesized audio too short")
+            except RuntimeError as e:   # e.g. decoder kernel larger than a too-short code sequence
+                if "out of memory" in str(e).lower():
+                    raise
+                last = e
+        else:
+            raise RuntimeError(f"synthesis failed after retries: {last}")
         x = np.asarray(wavs[0], dtype=np.float32)
         if sr != self.rate:
             x = audio.resample(x, sr, self.rate)

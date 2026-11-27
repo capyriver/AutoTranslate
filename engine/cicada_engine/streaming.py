@@ -51,7 +51,8 @@ class Clause:
 class LocalAgreement:
     """Holds one utterance's hypotheses and returns newly committed words after each pass."""
 
-    def __init__(self, min_soft_words: int = 5, uncertain_prob: float = 0.45):
+    def __init__(self, min_soft_words: int = 5, uncertain_prob: float = 0.45, connectives: bool = True):
+        self.connectives = connectives      # cut before "and/but/что/если…" (needs a context-aware translator)
         self.committed: list[Word] = []
         self.previous: list[Word] = []
         self.emitted = 0                     # committed words already handed out in clauses
@@ -109,7 +110,7 @@ class LocalAgreement:
                 cut = True
             elif SOFT_END.search(w.text.strip()) and size >= self.min_soft_words:
                 cut = True
-            elif nxt is not None and nxt.key in CONNECTIVES.get(lang, set()) and size >= self.min_soft_words + 2:
+            elif self.connectives and nxt is not None and nxt.key in CONNECTIVES.get(lang, set()) and size >= self.min_soft_words + 2:
                 cut = True
             else:
                 cut = False

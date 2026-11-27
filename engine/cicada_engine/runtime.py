@@ -196,6 +196,10 @@ class Runtime:
 
     def _load_tts(self) -> None:
         path = self.p("tts", "Qwen3-TTS-12Hz-0.6B-Base")
+        if self.plan.get("tts_device") == "system":
+            self._step("tts", "skip", "no CUDA GPU: the Windows voice speaks (neural cloning would lag far behind)")
+            self.tts = SilentFallbackTTS()
+            return
         if not os.path.isdir(path):
             self._step("tts", "skip", "Qwen3-TTS not installed: Windows voice will speak")
             self.tts = SilentFallbackTTS()

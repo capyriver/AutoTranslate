@@ -1,0 +1,346 @@
+{
+ "generated": "2026-11-27 06:27:02",
+ "machine": {
+  "os": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "cpu": "x86_64",
+  "cpu_count": 4,
+  "ram_mb": 16087,
+  "cuda": false,
+  "gpu": null,
+  "vram_total_mb": null,
+  "driver": null,
+  "compute_capability": null,
+  "ct2_cuda_devices": 0
+ },
+ "device": "cpu",
+ "platform": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
+ "n": 30,
+ "asr": {
+  "whisper-small": {
+   "load_s": 0.92,
+   "device": "cpu",
+   "compute_type": "int8",
+   "ru": {
+    "wer": 0.1279,
+    "cer": 0.0294,
+    "rtf": {
+     "n": 30,
+     "mean": 0.2411,
+     "median": 0.2269,
+     "p95": 0.3422,
+     "p99": 0.3528
+    },
+    "latency_s": {
+     "n": 30,
+     "mean": 2.1009,
+     "median": 2.1039,
+     "p95": 2.58,
+     "p99": 2.7868
+    },
+    "n": 30
+   },
+   "en": {
+    "wer": 0.0623,
+    "cer": 0.034,
+    "rtf": {
+     "n": 30,
+     "mean": 0.2334,
+     "median": 0.2194,
+     "p95": 0.3038,
+     "p99": 0.3426
+    },
+    "latency_s": {
+     "n": 30,
+     "mean": 1.7861,
+     "median": 1.7642,
+     "p95": 2.1083,
+     "p99": 2.1928
+    },
+    "n": 30
+   }
+  },
+  "whisper-medium": {
+   "load_s": 3.5,
+   "device": "cpu",
+   "compute_type": "int8",
+   "ru": {
+    "wer": 0.0776,
+    "cer": 0.0215,
+    "rtf": {
+     "n": 30,
+     "mean": 0.5709,
+     "median": 0.5307,
+     "p95": 0.8295,
+     "p99": 0.907
+    },
+    "latency_s": {
+     "n": 30,
+     "mean": 4.9623,
+     "median": 4.9802,
+     "p95": 5.8355,
+     "p99": 7.5301
+    },
+    "n": 30
+   },
+   "en": {
+    "wer": 0.0607,
+    "cer": 0.0332,
+    "rtf": {
+     "n": 30,
+     "mean": 0.5535,
+     "median": 0.5051,
+     "p95": 0.7495,
+     "p99": 0.8206
+    },
+    "latency_s": {
+     "n": 30,
+     "mean": 4.2207,
+     "median": 4.1626,
+     "p95": 5.2516,
+     "p99": 5.5335
+    },
+    "n": 30
+   }
+  },
+  "whisper-large-v3-turbo": {
+   "load_s": 5.41,
+   "device": "cpu",
+   "compute_type": "int8",
+   "ru": {
+    "wer": 0.0566,
+    "cer": 0.0127,
+    "rtf": {
+     "n": 30,
+     "mean": 0.7173,
+     "median": 0.7006,
+     "p95": 1.1013,
+     "p99": 1.342
+    },
+    "latency_s": {
+     "n": 30,
+     "mean": 6.1818,
+     "median": 6.2499,
+     "p95": 7.8422,
+     "p99": 8.5422
+    },
+    "n": 30
+   },
+   "en": {
+    "wer": 0.0656,
+    "cer": 0.0346,
+    "rtf": {
+     "n": 30,
+     "mean": 0.6608,
+     "median": 0.644,
+     "p95": 0.9601,
+     "p99": 1.0925
+    },
+    "latency_s": {
+     "n": 30,
+     "mean": 4.9615,
+     "median": 4.9701,
+     "p95": 5.3148,
+     "p99": 5.6152
+    },
+    "n": 30
+   }
+  }
+ },
+ "mt": {
+  "opus-mt": {
+   "load_s": 0.3,
+   "device": "cpu",
+   "ru-en": {
+    "chrf++": 56.0312,
+    "bleu": 27.4729,
+    "latency_s": {
+     "n": 30,
+     "mean": 0.4145,
+     "median": 0.3831,
+     "p95": 0.5356,
+     "p99": 0.6298
+    },
+    "rejected": 2,
+    "reject_reasons": {
+     "missing-number": 2
+    },
+    "n": 30,
+    "examples": [
+     {
+      "src": "Романтизм во многом включал в себя культурный детерминизм, почерпнутый у таких писателей, как Гёте, Фихте и Шлегель.",
+      "out": "Romanticism has largely included cultural determinism from writers such as Goethe, Ficht and Schlegel."
+     },
+     {
+      "src": "Он не назвал цифру для сокращений бюджетов, сказав, что они будут сделаны исходя из производительности экономики Китая.",
+      "out": "He did not mention the figure for budget cuts, saying they would be based on China's productivity."
+     },
+     {
+      "src": "Сплавы по существу представляют собой смесь двух или более металлов. Не забывайте, что в периодической таблице много элементов.",
+      "out": "Alloys are essentially a mixture of two or more metals; remember, there are many elements in the periodic table."
+     }
+    ]
+   },
+   "en-ru": {
+    "chrf++": 51.7612,
+    "bleu": 26.9836,
+    "latency_s": {
+     "n": 30,
+     "mean": 0.4453,
+     "median": 0.4261,
+     "p95": 0.6051,
+     "p99": 0.6366
+    },
+    "rejected": 2,
+    "reject_reasons": {
+     "missing-number": 2
+    },
+    "n": 30,
+    "examples": [
+     {
+      "src": "Romanticism had a large element of cultural determinism, drawn from writers such as Goethe, Fichte, and Schlegel.",
+      "out": "Романтика имела большой элемент культурного детерминизма, почерпнутый из таких писателей, как Гёте, Фихте и Шлегель."
+     },
+     {
+      "src": "He did not set a figure for the cuts, saying they will be made based on China's economic output.",
+      "out": "Он не установил цифру для сокращений, сказав, что они будут сделаны на основе экономического производства Китая."
+     },
+     {
+      "src": "Alloys are basically a mixture of two or more metals. Don't forget that there are many elements on the periodic table.",
+      "out": "Сплавы — это смесь двух или более металлов. Не забывайте, что в периодической таблице много элементов."
+     }
+    ]
+   }
+  },
+  "qwen3-4b": {
+   "load_s": 12.77,
+   "device": "cpu",
+   "ru-en": {
+    "chrf++": 58.1766,
+    "bleu": 30.1464,
+    "latency_s": {
+     "n": 30,
+     "mean": 5.3296,
+     "median": 5.3086,
+     "p95": 7.4969,
+     "p99": 7.7385
+    },
+    "rejected": 2,
+    "reject_reasons": {
+     "missing-number": 2
+    },
+    "n": 30,
+    "examples": [
+     {
+      "src": "Романтизм во многом включал в себя культурный детерминизм, почерпнутый у таких писателей, как Гёте, Фихте и Шлегель.",
+      "out": "Romanticism in many ways included cultural determinism drawn from writers like Goethe, Fichte, and Schlegel."
+     },
+     {
+      "src": "Он не назвал цифру для сокращений бюджетов, сказав, что они будут сделаны исходя из производительности экономики Китая.",
+      "out": "He didn't give a figure for budget cuts, saying they will be based on China's economic performance."
+     },
+     {
+      "src": "Сплавы по существу представляют собой смесь двух или более металлов. Не забывайте, что в периодической таблице много элементов.",
+      "out": "Alloys are essentially mixtures of two or more metals. Don't forget that the periodic table contains many elements."
+     }
+    ]
+   },
+   "en-ru": {
+    "chrf++": 47.1062,
+    "bleu": 21.1869,
+    "latency_s": {
+     "n": 30,
+     "mean": 8.2024,
+     "median": 7.178,
+     "p95": 13.5705,
+     "p99": 18.7202
+    },
+    "rejected": 2,
+    "reject_reasons": {
+     "missing-number": 2
+    },
+    "n": 30,
+    "examples": [
+     {
+      "src": "Romanticism had a large element of cultural determinism, drawn from writers such as Goethe, Fichte, and Schlegel.",
+      "out": "Романтизм имел значительный элемент культурного детерминизма, который был заимствован у писателей, таких как Гёте, Фихте и Шлегель."
+     },
+     {
+      "src": "He did not set a figure for the cuts, saying they will be made based on China's economic output.",
+      "out": "Он не указал конкретную сумму сокращений, говоря, что они будут производиться на основе экономического производства Китая."
+     },
+     {
+      "src": "Alloys are basically a mixture of two or more metals. Don't forget that there are many elements on the periodic table.",
+      "out": "Сплавы — это в основном смесь двух или более металлов. Не забывайте, что на периодической таблице много элементов."
+     }
+    ]
+   }
+  },
+  "qwen2.5-3b": {
+   "load_s": 11.31,
+   "device": "cpu",
+   "ru-en": {
+    "chrf++": 56.0452,
+    "bleu": 29.1783,
+    "latency_s": {
+     "n": 30,
+     "mean": 3.6938,
+     "median": 3.7044,
+     "p95": 5.3741,
+     "p99": 5.5584
+    },
+    "rejected": 2,
+    "reject_reasons": {
+     "missing-number": 2
+    },
+    "n": 30,
+    "examples": [
+     {
+      "src": "Романтизм во многом включал в себя культурный детерминизм, почерпнутый у таких писателей, как Гёте, Фихте и Шлегель.",
+      "out": "Romanticism largely included cultural determinism, gleaned from writers like Goethe, Fichte, and Schlegel."
+     },
+     {
+      "src": "Он не назвал цифру для сокращений бюджетов, сказав, что они будут сделаны исходя из производительности экономики Китая.",
+      "out": "He didn't give the numbers for budget shortfalls, saying they would be based on China's economic productivity."
+     },
+     {
+      "src": "Сплавы по существу представляют собой смесь двух или более металлов. Не забывайте, что в периодической таблице много элементов.",
+      "out": "Flows, essentially, are a mixture of two or more metals. Don't forget that there are many elements in the periodic table."
+     }
+    ]
+   },
+   "en-ru": {
+    "chrf++": 42.3096,
+    "bleu": 19.3975,
+    "latency_s": {
+     "n": 30,
+     "mean": 6.3822,
+     "median": 6.2803,
+     "p95": 10.8176,
+     "p99": 11.6102
+    },
+    "rejected": 5,
+    "reject_reasons": {
+     "wrong-language": 1,
+     "missing-number": 3,
+     "too-short": 1
+    },
+    "n": 30,
+    "examples": [
+     {
+      "src": "Romanticism had a large element of cultural determinism, drawn from writers such as Goethe, Fichte, and Schlegel.",
+      "out": "Романтизм имел значительный элемент культурного дeterminизма, взятый у писателей таких, как Гете, Фichte и Шлегель."
+     },
+     {
+      "src": "He did not set a figure for the cuts, saying they will be made based on China's economic output.",
+      "out": "Он не установил сумму сокращений, сказав, что они будут сделаны в зависимости от экономического产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出产出"
+     },
+     {
+      "src": "Alloys are basically a mixture of two or more metals. Don't forget that there are many elements on the periodic table.",
+      "out": "Алюминиевые сплавы в основном это смесь двух или более металлов. Не забывайте, что на периодической таблице много элементов."
+     }
+    ]
+   }
+  }
+ }
+}

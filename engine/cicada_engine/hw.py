@@ -126,8 +126,12 @@ VRAM_MB = {
 def plan(mode: str, vram_mb: float | None, cuda: bool) -> dict:
     """Pick components for a mode so the total fits in VRAM with a 10 % margin."""
     if not cuda or not vram_mb:
+        # Neural voice cloning runs ~5x slower than real time on a laptop CPU (measured), so
+        # without a GPU the Windows voice speaks unless explicitly forced (tests, patient users).
+        neural = os.environ.get("CICADA_FORCE_NEURAL_TTS") == "1"
         return {"asr": "whisper-small", "asr_device": "cpu", "mt": "opus-mt", "llm": None,
-                "tts_device": "cpu", "note": "No CUDA GPU: CPU models; translation by opus-mt."}
+                "tts_device": "cpu" if neural else "system",
+                "note": "No CUDA GPU: CPU models; translation by opus-mt; " + ("neural TTS on CPU (slow)" if neural else "Windows voice")}
     budget = vram_mb * 0.9 - VRAM_MB["cuda-context"]
     asr = "whisper-large-v3-turbo"
     llm = None if mode == "ultra_fast" else "qwen3-4b"

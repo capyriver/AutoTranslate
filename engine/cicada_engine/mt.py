@@ -36,6 +36,7 @@ class MarianMT:
             tgt = spm.SentencePieceProcessor(model_file=os.path.join(d, "target.spm"))
             self.models[pair] = (tr, src, tgt)
         self.name = "opus-mt"
+        self.uses_context = False
 
     def translate(self, text: str, src: str, tgt: str, context=None) -> TranslationResult:
         t0 = time.perf_counter()
@@ -55,6 +56,7 @@ class LlamaMT:
                  n_ctx: int = 2048, threads: int = 0, name: str = "qwen3-4b"):
         self.server_url = server_url
         self.name = name
+        self.uses_context = True
         self.llm = None
         if server_url is None:
             from llama_cpp import Llama  # type: ignore

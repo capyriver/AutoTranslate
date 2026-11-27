@@ -95,7 +95,8 @@ class DirectionPipeline:
         self.auto_voice = auto_voice
         self.speak = speak
         self.vad = vad or StreamingVad()
-        self.agree = LocalAgreement(min_soft_words=self.mode.min_soft_words)
+        self.context_mt = getattr(getattr(translator, "primary", None), "uses_context", False)
+        self.agree = self._agreement()
         self.lock = threading.RLock()
         self.samples_in = 0                   # total samples received
         self.wall0: float | None = None       # wall time of sample 0
@@ -109,11 +110,18 @@ class DirectionPipeline:
         self.spoken: list[tuple[float, str]] = []
         self.voice_audio: list[tuple[np.ndarray, str]] = []   # clean speech for an automatic voice
         self.voice_building = False
+        self.last_utterance = np.zeros(0, np.float32)       # audio of the most recent finished utterance
         self.playback_backlog = 0.0           # seconds the client still has queued (reported)
         self.gate_until = 0.0                 # echo gate when the client has no AEC (wall time)
         self.paused = False
         self.closed = False
         self.level = 0.0
+
+    def _agreement(self) -> LocalAgreement:
+        # A translator without context (opus-mt) gets only sentence/punctuation cuts: a clause cut
+        # before "and"/"что" would be translated without the words it depends on.
+        return LocalAgreement(min_soft_words=self.mode.min_soft_words if self.context_mt else self.mode.min_soft_words + 2,
+                              connectives=self.context_mt)
 
     # ---- input ---------------------------------------------------------------------------------
     def feed(self, x: np.ndarray, wall: float | None = None) -> None:
@@ -201,7 +209,7 @@ class DirectionPipeline:
         self.utt = [buf[cut:]]
         self.utt_start += cut
         self._submit_final(head, start)
-        self.agree = LocalAgreement(min_soft_words=self.mode.min_soft_words)
+        self.agree = self._agreement()
         self.metrics.count(f"{self.name}.forced_cuts")
 
     # ---- recognition -----------------------------------------------------------------------------
@@ -239,6 +247,7 @@ class DirectionPipeline:
             self._clause(c, start, time.time())
 
     def _submit_final(self, buf: np.ndarray, start: int) -> None:
+        self.last_utterance = buf
         agree = self.agree
         utt_id = self.utt_id
         prompt = self._prompt()
@@ -430,11 +439,11 @@ class DirectionPipeline:
     def _ensure_voice_now(self):
         """No voice yet for the first sentence: clone from this utterance's own audio (x-vector)."""
         with self.lock:
-            buf = np.concatenate(self.utt) if self.utt else np.zeros(0, np.float32)
-            src = np.concatenate([a for a, _ in self.voice_audio]) if self.voice_audio else buf
-        if len(src) < int(0.8 * RATE):
-            src = buf
-        if len(src) < int(0.8 * RATE):
+            src = np.concatenate([a for a, _ in self.voice_audio]) if self.voice_audio else self.last_utterance
+            if len(src) < int(1.0 * RATE):
+                live = np.concatenate(self.utt) if (self.utt and self.in_speech) else np.zeros(0, np.float32)
+                src = np.concatenate([self.last_utterance, live])
+        if len(src) < int(1.0 * RATE):
             return None
         t0 = time.perf_counter()
         v = self.voices.create(f"auto-{self.name}", src[-10 * RATE:], RATE, None, persist=False)

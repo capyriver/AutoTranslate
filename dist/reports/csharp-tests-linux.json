@@ -1,0 +1,99 @@
+{
+  "suite": "Cicada.Realtime.Tests",
+  "os": "Unix 6.18.44.880",
+  "generated": "2026-11-27T07:08:48.35Z",
+  "passed": 15,
+  "failed": 0,
+  "tests": [
+    {
+      "name": "config: defaults and round trip",
+      "ok": true,
+      "detail": "",
+      "ms": 81
+    },
+    {
+      "name": "config: invalid values repaired, corrupt file survives",
+      "ok": true,
+      "detail": "",
+      "ms": 5
+    },
+    {
+      "name": "strings: every key exists in Russian and English",
+      "ok": true,
+      "detail": "",
+      "ms": 3
+    },
+    {
+      "name": "resampler: 48k sine -\u003E 16k keeps frequency and level, chunked == whole",
+      "ok": true,
+      "detail": "",
+      "ms": 12
+    },
+    {
+      "name": "agc \u002B limiter: quiet speech raised, loud never clips",
+      "ok": true,
+      "detail": "",
+      "ms": 6
+    },
+    {
+      "name": "wav: write/read round trip",
+      "ok": true,
+      "detail": "",
+      "ms": 2
+    },
+    {
+      "name": "jitter: prebuffer, no clicks, backlog, underrun adapts",
+      "ok": true,
+      "detail": "",
+      "ms": 4
+    },
+    {
+      "name": "jitter: concurrent push/read never loses samples",
+      "ok": true,
+      "detail": "",
+      "ms": 6
+    },
+    {
+      "name": "pid registry: cleans its own leftovers, never other processes",
+      "ok": true,
+      "detail": "",
+      "ms": 37
+    },
+    {
+      "name": "provisioning: verified install, bad checksum rejected, check reports missing",
+      "ok": true,
+      "detail": "",
+      "ms": 33
+    },
+    {
+      "name": "provisioning: manifest round trip",
+      "ok": true,
+      "detail": "",
+      "ms": 9
+    },
+    {
+      "name": "controller: missing runtime -\u003E clear error, nothing left running; STOP is idempotent",
+      "ok": true,
+      "detail": "",
+      "ms": 23
+    },
+    {
+      "name": "engine: start, health, shutdown releases the process",
+      "ok": true,
+      "detail": "",
+      "ms": 2631
+    },
+    {
+      "name": "controller: full START -\u003E both directions translated and spoken -\u003E STOP, repeated 3x",
+      "ok": true,
+      "detail": "",
+      "ms": 239918
+    },
+    {
+      "name": "controller: STOP during START cancels cleanly",
+      "ok": true,
+      "detail": "",
+      "ms": 8741
+    }
+  ]
+}

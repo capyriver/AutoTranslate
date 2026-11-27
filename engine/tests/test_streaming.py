@@ -60,3 +60,15 @@ def test_uncertain_words_flagged():
     a.finish(hyp)
     cl = a.clauses("ru", True)
     assert cl[0].uncertain == ["Карпендо"]
+
+
+def test_no_connective_cuts_without_context_translator():
+    a = LocalAgreement(min_soft_words=3, connectives=False)
+    s = "research has shown that there are two pools hidden and expressed"
+    a.update(words(s))
+    a.update(words(s))
+    assert a.clauses("en", final=False) == []
+    b = LocalAgreement(min_soft_words=3, connectives=True)
+    b.update(words(s))
+    b.update(words(s))
+    assert [c.text for c in b.clauses("en", final=False)] == ["research has shown that there are two pools hidden"]

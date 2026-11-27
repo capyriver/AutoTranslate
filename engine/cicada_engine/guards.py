@@ -130,6 +130,36 @@ def clean_reply(reply: str) -> str:
     return r
 
 
+ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV", 5: "V", 6: "VI", 7: "VII", 8: "VIII", 9: "IX", 10: "X", 11: "XI", 12: "XII",
+         13: "XIII", 14: "XIV", 15: "XV", 16: "XVI", 17: "XVII", 18: "XVIII", 19: "XIX", 20: "XX", 21: "XXI"}
+NUMBER_WORDS = {
+    "en": ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+           "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"],
+    "ru": ["ноль", "од", "дв", "тр", "четыр", "пят", "шест", "сем", "восьм", "девят", "десят", "одиннадцат", "двенадцат",
+           "тринадцат", "четырнадцат", "пятнадцат", "шестнадцат", "семнадцат", "восемнадцат", "девятнадцат", "двадцат"],
+}
+ORDINAL_WORDS = {"en": {1: "first", 2: "second", 3: "third", 20: "twentieth", 21: "twenty-first"},
+                 "ru": {1: "перв", 2: "втор", 3: "трет", 4: "четвёрт", 20: "двадцат", 21: "двадцать перв"}}
+
+
+def number_present(n: str, translation: str, tgt: str) -> bool:
+    """Is source number `n` in the translation as digits, a roman numeral or (small numbers) a word?"""
+    if n in numbers(translation):
+        return True
+    try:
+        v = int(n)
+    except ValueError:
+        return False
+    low = translation.lower()
+    if v in ROMAN and re.search(rf"\b{ROMAN[v]}\b", translation):
+        return True
+    words = NUMBER_WORDS.get(tgt, [])
+    if 0 <= v < len(words) and words[v] in low:
+        return True
+    ow = ORDINAL_WORDS.get(tgt, {}).get(v)
+    return bool(ow and ow in low)
+
+
 def numbers(text: str) -> list[str]:
     return [n.replace(",", ".") for n in _NUM.findall(text)]
 
@@ -166,7 +196,7 @@ def validate(source: str, translation: str, tgt: str) -> tuple[bool, str]:
     if not script_ok(translation, tgt):
         return False, "wrong-language"
     # Every number spoken as digits must survive (a model may spell small ones out; accept that).
-    missing = [n for n in numbers(source) if n not in numbers(translation) and not (len(n) == 1)]
+    missing = [n for n in numbers(source) if not number_present(n, translation, tgt) and not (len(n) == 1)]
     if missing:
         return False, "missing-number:" + ",".join(missing)
     return True, "ok"

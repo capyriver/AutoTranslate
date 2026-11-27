@@ -52,3 +52,10 @@ def test_validate_numbers_and_lengths():
 def test_dedupe_against():
     assert guards.dedupe_against("I went to the store", "the store and bought milk") == "and bought milk"
     assert guards.dedupe_against("hello", "world") == "world"
+
+
+def test_numbers_as_roman_ordinals_and_words_accepted():
+    assert guards.validate("20th century research", "Исследования XX века", "ru")[0]
+    assert guards.validate("I have 2 cats and 15 dogs", "У меня две кошки и 15 собак", "ru")[0]
+    assert guards.validate("Это было 3 раза", "It happened three times", "en")[0]
+    assert not guards.validate("Встреча в 10:30", "Meeting at 11:30", "en")[0]

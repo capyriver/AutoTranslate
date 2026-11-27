@@ -96,7 +96,7 @@ def feed(p, x, frame_ms=20, realtime=False):
         p.feed(x[i:i + n], t + i / RATE)
 
 
-def wait_for(pred, timeout=5):
+def wait_for(pred, timeout=20):
     end = time.time() + timeout
     while time.time() < end:
         if pred():

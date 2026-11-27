@@ -76,8 +76,9 @@ def fade_edges(x: np.ndarray, rate: int, ms: float = 5.0) -> np.ndarray:
     return y
 
 
-def trim_silence(x: np.ndarray, rate: int, threshold_db: float = -45.0, keep_ms: float = 40.0) -> np.ndarray:
-    """Drop leading/trailing silence a synthesizer adds (it would read as an unnatural pause)."""
+def trim_silence(x: np.ndarray, rate: int, threshold_db: float | None = None, keep_ms: float = 40.0) -> np.ndarray:
+    """Drop leading/trailing silence. The threshold is relative to the clip's loudest 10 ms
+    (35 dB below it, floor -65 dBFS), so quiet recordings aren't trimmed away entirely."""
     if len(x) == 0:
         return x
     win = max(1, int(rate * 0.01))
@@ -85,6 +86,8 @@ def trim_silence(x: np.ndarray, rate: int, threshold_db: float = -45.0, keep_ms:
     if frames == 0:
         return x
     lv = np.array([dbfs(x[i * win:(i + 1) * win]) for i in range(frames)])
+    if threshold_db is None:
+        threshold_db = max(-65.0, float(lv.max()) - 35.0)
     voiced = np.where(lv > threshold_db)[0]
     if len(voiced) == 0:
         return x[:0]

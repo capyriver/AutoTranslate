@@ -21,6 +21,7 @@ FLEURS = os.environ.get("CICADA_TEST_FLEURS")
 pytestmark = pytest.mark.skipif(not (MODELS and FLEURS and os.path.isdir(MODELS)), reason="real models not configured")
 TOKEN = "test-token-123"
 os.environ["NO_PROXY"] = os.environ["no_proxy"] = "127.0.0.1,localhost"
+os.environ["CICADA_FORCE_NEURAL_TTS"] = "1"
 
 
 def call(url, path, body=None, method=None):

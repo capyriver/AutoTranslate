@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Plain console runner (no test framework packages), like upstream's Cicada.Tests. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Cicada.Realtime.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Cicada.Realtime.Core/Cicada.Realtime.Core.csproj" />
+  </ItemGroup>
+</Project>
