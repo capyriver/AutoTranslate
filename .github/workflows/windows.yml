@@ -31,7 +31,14 @@ jobs:
         run: |
           Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, OSArchitecture | Format-List
           Get-PSDrive -PSProvider FileSystem | Format-Table Name, @{n='FreeGB';e={[math]::Round($_.Free/1GB)}}
-          where.exe makensis 2>$null; Test-Path "C:\Program Files (x86)\NSIS\makensis.exe"
+          Test-Path "C:\Program Files (x86)\NSIS\makensis.exe"
+          exit 0
+
+      - name: Install NSIS (installer compiler)
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) { choco install nsis -y --no-progress | Select-Object -Last 3 }
+          & "C:\Program Files (x86)\NSIS\makensis.exe" -VERSION
 
       - name: Unit tests (C#, upstream + realtime core)
         shell: pwsh
@@ -178,9 +185,11 @@ jobs:
         with: { dotnet-version: "10.0.x" }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - name: Free space
+      - name: Free space, NSIS
         shell: pwsh
-        run: Get-PSDrive -PSProvider FileSystem | Format-Table Name, @{n='FreeGB';e={[math]::Round($_.Free/1GB)}}
+        run: |
+          Get-PSDrive -PSProvider FileSystem | Format-Table Name, @{n='FreeGB';e={[math]::Round($_.Free/1GB)}}
+          if (-not (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) { choco install nsis -y --no-progress | Select-Object -Last 3 }
       - name: Convert OPUS-MT to CTranslate2 (for the offline package)
         shell: pwsh
         run: |
