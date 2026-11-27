@@ -1,0 +1,215 @@
+name: windows
+
+# Clean-machine verification on GitHub's windows-latest (no GPU): build, unit tests, silent install of
+# Cicada-Setup-x64.exe, provisioning through Cicada.exe's own code, a both-directions self-test with
+# the real engine, crash cleanup, and a GUI smoke test with screenshots. A commit message containing
+# [release] also builds the offline package and publishes a GitHub Release.
+on:
+  push:
+    branches: [ "claude/**", "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  e2e:
+    runs-on: windows-latest
+    timeout-minutes: 150
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "10.0.x" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+
+      - name: Machine
+        shell: pwsh
+        run: |
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, OSArchitecture | Format-List
+          Get-PSDrive -PSProvider FileSystem | Format-Table Name, @{n='FreeGB';e={[math]::Round($_.Free/1GB)}}
+          where.exe makensis 2>$null; Test-Path "C:\Program Files (x86)\NSIS\makensis.exe"
+
+      - name: Unit tests (C#, upstream + realtime core)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist/reports | Out-Null
+          $env:CICADA_TEST_REPORT = "$PWD/dist/reports/csharp-unit-windows.json"
+          dotnet run --project windows/tests/Cicada.Realtime.Tests -c Release
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          dotnet run --project windows/tests/Cicada.Tests -c Release
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Component manifest (official sources, pinned, SHA-256)
+        shell: pwsh
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        run: |
+          python -m pip install --quiet huggingface_hub==0.35.3
+          python packaging/build_package.py --out dist/pkg
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Copy-Item dist/pkg/manifest.json dist/reports/manifest.json
+
+      - name: Build Cicada.exe and Cicada-Setup-x64.exe
+        shell: bash
+        run: |
+          export PATH="/c/Program Files (x86)/NSIS:$PATH"
+          ./scripts/build-app.sh
+          sha256sum dist/out/Cicada.exe dist/out/Cicada-Setup-x64.exe | tee dist/reports/build-sha256.txt
+
+      - name: Silent install (per-user, no admin)
+        shell: pwsh
+        run: |
+          $p = Start-Process dist/out/Cicada-Setup-x64.exe -ArgumentList "/S" -Wait -PassThru
+          "setup exit $($p.ExitCode)"
+          $exe = "$env:LOCALAPPDATA\Programs\Cicada\Cicada.exe"
+          if (-not (Test-Path $exe)) { throw "Cicada.exe not installed" }
+          Get-ChildItem "$env:LOCALAPPDATA\Programs\Cicada"
+          Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Cicada\Cicada.lnk"
+
+      - name: Provision the private runtime with Cicada.exe itself (CPU set)
+        shell: pwsh
+        timeout-minutes: 60
+        run: |
+          $exe = "$env:LOCALAPPDATA\Programs\Cicada\Cicada.exe"
+          $p = Start-Process $exe -ArgumentList "--provision","--groups","core,asr-cpu,mt-src,tts","--report","$PWD\dist\reports\provision-windows.json" -Wait -PassThru -NoNewWindow
+          Get-Content dist/reports/provision-windows.json
+          if ($p.ExitCode -ne 0) { Get-Content "$env:LOCALAPPDATA\Cicada\logs\cicada.log" -Tail 80; exit 1 }
+          Get-ChildItem "$env:LOCALAPPDATA\Cicada" | Format-Table Name
+
+      - name: Self-test, both directions, 2x START/STOP (real engine, CPU)
+        shell: pwsh
+        timeout-minutes: 70
+        env:
+          CICADA_FORCE_NEURAL_TTS: "1"
+        run: |
+          $exe = "$env:LOCALAPPDATA\Programs\Cicada\Cicada.exe"
+          $a = "engine/cicada_engine/assets"
+          $p = Start-Process $exe -ArgumentList "--selftest","--mine","$PWD\$a\sample_ru.wav","--theirs","$PWD\$a\sample_en.wav","--rounds","2","--timeout-min","25","--save-audio","$PWD\dist\reports\selftest-audio","--report","$PWD\dist\reports\selftest-windows.json" -Wait -PassThru -NoNewWindow
+          Get-Content dist/reports/selftest-windows.json
+          $left = Get-Process python -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$env:LOCALAPPDATA\Cicada\*" }
+          if ($left) { $left | Format-Table Id, Path; throw "engine processes left after STOP" }
+          if ($p.ExitCode -ne 0) { Get-Content "$env:LOCALAPPDATA\Cicada\logs\cicada.log" -Tail 120; exit 1 }
+
+      - name: Crash cleanup (kill Cicada.exe; the Job Object must end the engine)
+        shell: pwsh
+        run: |
+          $exe = "$env:LOCALAPPDATA\Programs\Cicada\Cicada.exe"
+          $a = "engine/cicada_engine/assets"
+          Remove-Item "$env:LOCALAPPDATA\Cicada\selftest-hold.json" -ErrorAction SilentlyContinue
+          $p = Start-Process $exe -ArgumentList "--selftest","--hold","--mine","$PWD\$a\sample_ru.wav","--theirs","$PWD\$a\sample_en.wav","--rounds","1" -PassThru -NoNewWindow
+          $deadline = (Get-Date).AddMinutes(10)
+          while (-not (Test-Path "$env:LOCALAPPDATA\Cicada\selftest-hold.json")) { if ((Get-Date) -gt $deadline) { throw "engine did not start" }; Start-Sleep 2 }
+          $hold = Get-Content "$env:LOCALAPPDATA\Cicada\selftest-hold.json" | ConvertFrom-Json
+          "app $($hold.pid) engine $($hold.engine) job members $($hold.members -join ',')"
+          Stop-Process -Id $hold.pid -Force
+          Start-Sleep 5
+          $alive = $hold.members | Where-Object { $_ -ne $hold.pid } | Where-Object { Get-Process -Id $_ -ErrorAction SilentlyContinue }
+          $r = @{ killed_app = $hold.pid; engine = $hold.engine; members = $hold.members; alive_after_5s = @($alive) }
+          $r | ConvertTo-Json | Set-Content dist/reports/crash-cleanup-windows.json
+          Get-Content dist/reports/crash-cleanup-windows.json
+          if ($alive) { throw "orphaned processes: $alive" }
+
+      - name: GUI smoke test (launch, screenshot, close, no leftovers)
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $exe = "$env:LOCALAPPDATA\Programs\Cicada\Cicada.exe"
+          $cfg = "$env:LOCALAPPDATA\Cicada\settings.json"
+          $s = if (Test-Path $cfg) { Get-Content $cfg | ConvertFrom-Json } else { [pscustomobject]@{} }
+          $s | Add-Member -Force SetupCompleted $true
+          $s | ConvertTo-Json | Set-Content $cfg
+          New-Item -ItemType Directory -Force dist/reports/screenshots | Out-Null
+          function Shot($name) {
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $bmp.Save("$PWD\dist\reports\screenshots\$name.png"); $g.Dispose(); $bmp.Dispose()
+          }
+          foreach ($lang in "ru","en") {
+            $s.UiLanguage = $lang; $s | ConvertTo-Json | Set-Content $cfg
+            $p = Start-Process $exe -PassThru
+            Start-Sleep 12
+            $p.Refresh()
+            if ($p.HasExited) { Get-Content "$env:LOCALAPPDATA\Cicada\logs\cicada.log" -Tail 60; throw "app exited early ($($p.ExitCode))" }
+            "window: '$($p.MainWindowTitle)'"
+            Shot "dashboard-$lang"
+            $p.CloseMainWindow() | Out-Null
+            if (-not $p.WaitForExit(20000)) { throw "app did not close" }
+          }
+          $s.Theme = "light"; $s.UiLanguage = "en"; $s | ConvertTo-Json | Set-Content $cfg
+          $p = Start-Process $exe -PassThru; Start-Sleep 12; Shot "dashboard-light"; $p.CloseMainWindow() | Out-Null; $p.WaitForExit(20000) | Out-Null
+          Start-Sleep 2
+          $left = Get-Process | Where-Object { $_.Path -like "$env:LOCALAPPDATA\Cicada\*" -or $_.Path -like "$env:LOCALAPPDATA\Programs\Cicada\*" }
+          if ($left) { $left | Format-Table Id, Path; throw "processes left after closing" }
+          Get-Content "$env:LOCALAPPDATA\Cicada\logs\cicada.log" -Tail 40
+
+      - name: Uninstall
+        shell: pwsh
+        run: |
+          $p = Start-Process "$env:LOCALAPPDATA\Programs\Cicada\Uninstall.exe" -ArgumentList "/S" -Wait -PassThru
+          Start-Sleep 3
+          "uninstall exit $($p.ExitCode); exe present: $(Test-Path "$env:LOCALAPPDATA\Programs\Cicada\Cicada.exe")"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-e2e-reports
+          path: |
+            dist/reports/**
+            ~/AppData/Local/Cicada/logs/**
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cicada-windows-x64
+          path: |
+            dist/out/Cicada.exe
+            dist/out/Cicada-Setup-x64.exe
+
+  release:
+    if: contains(github.event.head_commit.message, '[release]')
+    needs: e2e
+    runs-on: windows-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "10.0.x" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Free space
+        shell: pwsh
+        run: Get-PSDrive -PSProvider FileSystem | Format-Table Name, @{n='FreeGB';e={[math]::Round($_.Free/1GB)}}
+      - name: Convert OPUS-MT to CTranslate2 (for the offline package)
+        shell: pwsh
+        run: |
+          python -m pip install --quiet huggingface_hub==0.35.3 ctranslate2==4.6.0 "transformers==4.57.3" sentencepiece torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+          foreach ($pair in "ru-en","en-ru") {
+            ct2-transformers-converter --model "Helsinki-NLP/opus-mt-$pair" --output_dir "dist/opus/opus-mt-$pair" --quantization int8 --force --copy_files source.spm target.spm
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
+      - name: Offline package (all components, split into < 2 GB parts)
+        shell: pwsh
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        run: |
+          python packaging/build_package.py --out dist/pkg --offline --split --opus-ct2 dist/opus
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Remove-Item -Recurse -Force dist/pkg/cache, dist/pkg/Cicada-Offline-Package
+          Get-ChildItem dist/pkg | Format-Table Name, Length
+      - name: Build exe + installer
+        shell: bash
+        run: |
+          export PATH="/c/Program Files (x86)/NSIS:$PATH"
+          ./scripts/build-app.sh
+      - name: Publish release
+        shell: bash
+        env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        run: |
+          v=$(cat VERSION)
+          tag="v$v-${GITHUB_SHA::7}"
+          cp docs/INSTALL.md dist/out/INSTALL.md
+          (cd dist/out && sha256sum Cicada.exe Cicada-Setup-x64.exe > checksums.txt)
+          gh release create "$tag" --target "$GITHUB_SHA" --title "Cicada $v" --notes-file docs/RELEASE_NOTES.md \
+            dist/out/Cicada.exe dist/out/Cicada-Setup-x64.exe dist/out/checksums.txt dist/out/INSTALL.md \
+            dist/pkg/manifest.json dist/pkg/Cicada-Offline-Package.sha256 dist/pkg/Cicada-Offline-Package.zip.*

@@ -210,10 +210,11 @@ def bench_e2e(models: str, fleurs: str, n: int, mode: str, cpu: bool) -> dict:
                     "source": " ".join(e["text"] for e in ev if e["type"] == "source"),
                     "translation": " ".join(e["text"] for e in ev if e["type"] == "translation" and e.get("ok")),
                     "latency_ms": [e["latency_ms"] for e in ev if e["type"] == "audio_start"],
+                    "text_latency_ms": [e["latency_ms"] for e in ev if e["type"] == "translation" and e.get("ok") and "latency_ms" in e],
                     "clauses": sum(1 for e in ev if e["type"] == "source"),
                     "errors": [e for e in ev if e["type"] == "error"],
                 })
-                print(f"e2e {direction} {r['id']} lat={results['clips'][-1]['latency_ms']}", flush=True)
+                print(f"e2e {direction} {r['id']} audio={results['clips'][-1]['latency_ms']} text={results['clips'][-1]['text_latency_ms']}", flush=True)
         m = call("/v1/metrics")
         results["engine_metrics"] = m["latency"]
         results["counters"] = m["counters"]
@@ -221,6 +222,7 @@ def bench_e2e(models: str, fleurs: str, n: int, mode: str, cpu: bool) -> dict:
         alls = [v for c in results["clips"] for v in c["latency_ms"]]
         results["first_audio_per_utterance_ms"] = stats(firsts)
         results["first_audio_per_clause_ms"] = stats(alls)
+        results["translation_text_per_clause_ms"] = stats([v for c in results["clips"] for v in c["text_latency_ms"]])
         call("/shutdown", {})
         proc.wait(30)
         return results
@@ -229,10 +231,57 @@ def bench_e2e(models: str, fleurs: str, n: int, mode: str, cpu: bool) -> dict:
             proc.kill()
 
 
+def bench_quick(models: str, out: str) -> int:
+    """On-device check for the app's AI Models page (~1-3 min): loads what this PC would load in
+    BALANCED, measures recognition, translation and first-phrase synthesis on the bundled clips,
+    and recommends a mode. Prints progress lines; writes JSON to `out`."""
+    from .runtime import Runtime
+    assets = os.path.join(os.path.dirname(__file__), "assets")
+    info = hw.detect()
+    print("Loading models…", flush=True)
+    rt = Runtime(models, tempfile.mkdtemp())
+    st = rt.load("balanced", tts=True)
+    if st["state"] != "ready":
+        raise SystemExit("load failed: " + "; ".join(st["errors"]))
+    q = {}
+    x, sr = audio.read_wav(os.path.join(assets, "sample_ru.wav"))
+    x = audio.resample(x, sr, 16000)
+    print("Recognition…", flush=True)
+    times = [rt.asr.transcribe(x, "ru", beam_size=1).seconds for _ in range(3)]
+    q["asr_rtf"] = round(min(times) / (len(x) / 16000), 3)
+    q["asr_ms"] = round(min(times) * 1000)
+    print("Translation…", flush=True)
+    mt = []
+    for s, a, b in [("Привет, как прошёл твой день?", "ru", "en"), ("Can you send me the file tomorrow?", "en", "ru"),
+                    ("Я думаю, что мы успеем к пятнице.", "ru", "en")]:
+        mt.append(rt.translator.translate(s, a, b, "bench").seconds)
+    q["mt_ms"] = round(1000 * sorted(mt)[len(mt) // 2])
+    tts_rtf, first = None, None
+    if getattr(rt.tts, "name", "") != "system":
+        print("Voice synthesis…", flush=True)
+        v = rt.tts.make_voice(x, 16000, None, "bench")
+        t0 = time.time(); y = rt.tts.synthesize("I think we will make it by Friday.", "en", v); dt = time.time() - t0
+        tts_rtf = round(dt / max(0.1, len(y) / rt.tts.rate), 3)
+        t0 = time.time(); rt.tts.synthesize("I think", "en", v); first = time.time() - t0
+    q["tts_rtf"] = tts_rtf
+    q["tts_first_ms"] = None if first is None else round(first * 1000)
+    # Pipeline estimate from the measured parts: final decode of a 2 s clause + translation + first phrase.
+    q["first_audio_ms"] = None if first is None else round(q["asr_ms"] * 2 / (len(x) / 16000) + q["mt_ms"] + first * 1000)
+    rec = hw.recommend_mode(info, {"tts_rtf": tts_rtf, "e2e_p95_ms": q["first_audio_ms"]})
+    rt.unload()
+    report = {"generated": time.strftime("%Y-%m-%d %H:%M:%S"), "machine": info, "device": "cuda" if info.get("cuda") else "cpu",
+              "quick": q, "recommended_mode": rec, "models": st["models"]}
+    with open(out, "w", encoding="utf-8") as f:
+        json.dump(report, f, ensure_ascii=False, indent=1)
+    print(f"Done: recommended {rec}", flush=True)
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser("cicada_engine.bench")
     ap.add_argument("--models", required=True)
-    ap.add_argument("--fleurs", required=True)
+    ap.add_argument("--fleurs", default="")
+    ap.add_argument("--quick", action="store_true")
     ap.add_argument("--out", required=True)
     ap.add_argument("--n", type=int, default=20)
     ap.add_argument("--parts", default="asr,mt,tts,e2e")
@@ -243,6 +292,8 @@ def main(argv=None) -> int:
     ap.add_argument("--e2e-n", type=int, default=5)
     ap.add_argument("--tts-n", type=int, default=5)
     a = ap.parse_args(argv)
+    if a.quick:
+        return bench_quick(a.models, a.out)
     info = hw.detect()
     device = "cpu" if a.cpu or not info.get("cuda") else "cuda"
     report = {"generated": time.strftime("%Y-%m-%d %H:%M:%S"), "machine": info, "device": device,

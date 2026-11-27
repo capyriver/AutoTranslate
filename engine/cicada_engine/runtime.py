@@ -132,7 +132,10 @@ class Runtime:
             llm = self._load_llm(self.plan["llm"])
         if llm is None and marian is None:
             raise RuntimeError("No translation model installed")
-        self.translator = Translator(llm or marian, marian if llm else None)
+        routes = {}
+        if llm is not None and marian is not None:
+            routes = {"ru-en": (llm, marian), "en-ru": (marian, llm)}
+        self.translator = Translator(llm or marian, marian if llm else None, routes=routes)
 
     def _load_llm(self, name: str):
         f = self.p("llm", LLM_FILES[name])
@@ -277,6 +280,7 @@ class Runtime:
                 "asr_device": getattr(self.asr, "device", None),
                 "mt": getattr(getattr(self.translator, "primary", None), "name", None),
                 "mt_fallback": getattr(getattr(self.translator, "fallback", None), "name", None),
+                "mt_routes": {k: [getattr(m, "name", None) for m in v] for k, v in getattr(self.translator, "routes", {}).items()},
                 "tts": getattr(self.tts, "name", None),
                 "tts_device": getattr(self.tts, "device", None),
             },

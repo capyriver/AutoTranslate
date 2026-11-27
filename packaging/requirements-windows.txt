@@ -1,0 +1,24 @@
+# Private engine runtime for Windows x64 (CPython 3.12 embeddable). Pinned; installed offline by
+# Cicada's setup from verified wheels. torch's CUDA 12.4 wheel also provides the cuBLAS/cuDNN 9 DLLs
+# that CTranslate2 (faster-whisper) uses, so no separate CUDA toolkit is needed (driver >= 528).
+torch==2.6.0+cu124
+torchaudio==2.6.0+cu124
+faster-whisper==1.2.1
+ctranslate2==4.6.0
+transformers==4.57.3
+accelerate==1.12.0
+qwen-tts==0.1.1
+librosa==0.11.0
+soundfile==0.13.1
+einops==0.8.1
+onnxruntime==1.22.1
+sentencepiece==0.2.1
+numpy==2.2.6
+scipy==1.15.3
+fastapi==0.118.0
+uvicorn==0.37.0
+websockets==15.0.1
+python-multipart==0.0.20
+psutil==7.1.0
+nvidia-ml-py==13.580.82
+huggingface-hub==0.35.3

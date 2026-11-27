@@ -34,6 +34,28 @@ def parent_alive(pid: int) -> bool:
             return False
 
 
+def register_cuda_dlls() -> list[str]:
+    """Windows: CTranslate2 and llama.cpp look for cuBLAS/cuDNN DLLs on the DLL path. torch's CUDA
+    wheels ship them (torch/lib, nvidia/*/bin in site-packages); make them findable."""
+    added = []
+    if sys.platform != "win32":
+        return added
+    import glob
+    import site
+    roots = site.getsitepackages() + [site.getusersitepackages()]
+    for root in roots:
+        for d in [os.path.join(root, "torch", "lib")] + glob.glob(os.path.join(root, "nvidia", "*", "bin")) \
+                + glob.glob(os.path.join(root, "ctranslate2")):
+            if os.path.isdir(d):
+                try:
+                    os.add_dll_directory(d)
+                    os.environ["PATH"] = d + os.pathsep + os.environ.get("PATH", "")
+                    added.append(d)
+                except OSError:
+                    pass
+    return added
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser("cicada_engine")
     ap.add_argument("--host", default="127.0.0.1")
@@ -55,6 +77,7 @@ def main(argv=None) -> int:
     os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
     os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
     os.environ["NO_PROXY"] = os.environ["no_proxy"] = "127.0.0.1,localhost,::1"  # local calls never via a proxy
+    register_cuda_dlls()
 
     import socket
 

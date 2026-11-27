@@ -85,7 +85,8 @@ class ClauseJob:
 class DirectionPipeline:
     def __init__(self, name: str, src: str, tgt: str, scheduler, asr, translator, tts, voices, metrics,
                  feedback: FeedbackGuard, emit, emit_audio, mode: str = "balanced", voice_id: str | None = None,
-                 auto_voice: bool = True, vad: StreamingVad | None = None, speak: bool = True):
+                 auto_voice: bool = True, vad: StreamingVad | None = None, speak: bool = True,
+                 speed: float = 1.0, pitch: float = 0.0):
         self.name, self.src, self.tgt = name, src, tgt
         self.sched, self.asr, self.translator, self.tts, self.voices = scheduler, asr, translator, tts, voices
         self.metrics, self.feedback = metrics, feedback
@@ -94,8 +95,10 @@ class DirectionPipeline:
         self.voice_id = voice_id
         self.auto_voice = auto_voice
         self.speak = speak
+        self.base_speed = min(1.35, max(0.75, speed))      # the user's chosen voice speed
+        self.pitch = min(4.0, max(-4.0, pitch))            # semitones
         self.vad = vad or StreamingVad()
-        self.context_mt = getattr(getattr(translator, "primary", None), "uses_context", False)
+        self.context_mt = translator.uses_context(src, tgt) if hasattr(translator, "uses_context") else False
         self.agree = self._agreement()
         self.lock = threading.RLock()
         self.samples_in = 0                   # total samples received
@@ -329,8 +332,10 @@ class DirectionPipeline:
             self.metrics.count(f"{self.name}.duplicates")
             self.emit({"type": "dropped", "dir": self.name, "text": res.text, "reason": "duplicate"})
             return
+        text_latency = time.time() - job.speech_end_wall
+        self.metrics.add("e2e_text", text_latency, self.name)
         self.emit({"type": "translation", "dir": self.name, "seg": job.seg, "text": res.text, "ok": True,
-                   "backend": res.backend, "reason": res.reason, "lang": self.tgt})
+                   "backend": res.backend, "reason": res.reason, "lang": self.tgt, "latency_ms": round(text_latency * 1000)})
         if self.speak:
             self._speak(job)
 
@@ -353,7 +358,8 @@ class DirectionPipeline:
 
     def _speed(self) -> float:
         b = self.playback_backlog
-        return 1.0 if b < 1.5 else (1.12 if b < 3.0 else 1.2)
+        catch_up = 1.0 if b < 1.5 else (1.12 if b < 3.0 else 1.2)
+        return min(1.5, self.base_speed * catch_up)
 
     def _speak(self, job: ClauseJob) -> None:
         phrases = split_phrases(job.translation, first_max_words=self.mode.first_phrase_words)
@@ -366,7 +372,7 @@ class DirectionPipeline:
                 if voice is None and self.tts is not None and getattr(self.tts, "name", "") != "system":
                     voice = self._ensure_voice_now()
                 t0 = time.perf_counter()
-                x = self.tts.synthesize(ph, self.tgt, voice, speed=self._speed()) if self.tts else None
+                x = self.tts.synthesize(ph, self.tgt, voice, speed=self._speed(), pitch=self.pitch) if self.tts else None
                 dt = time.perf_counter() - t0
                 return x, dt
 

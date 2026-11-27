@@ -8,3 +8,9 @@ __pycache__/
 .pytest_cache/
 engine/.venv/
 models/
+windows/src/Cicada/Assets/engine.zip
+windows/src/Cicada/Assets/manifest.json
+packaging/pip-report.json
+packaging/.cache/
+dist/pkg/
+dist/opus/

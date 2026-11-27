@@ -100,8 +100,9 @@ public sealed class EngineClient : IDisposable
         return (await Read(r, ct))["text"]?.GetValue<string>() ?? "";
     }
 
-    public StreamSession OpenStream(string direction, string src, string tgt, PerformanceMode mode, string? voice, bool autoVoice = true) =>
-        new(Base, Token, direction, src, tgt, mode, voice, autoVoice);
+    public StreamSession OpenStream(string direction, string src, string tgt, PerformanceMode mode, string? voice, bool autoVoice = true,
+        double speed = 1.0, double pitch = 0.0) =>
+        new(Base, Token, direction, src, tgt, mode, voice, autoVoice, speed, pitch);
 
     public void Dispose() => http.Dispose();
 }
@@ -129,10 +130,13 @@ public sealed class StreamSession : IAsyncDisposable
     public long FramesSent;
     public long FramesRejected;
 
-    internal StreamSession(Uri baseUri, string token, string direction, string src, string tgt, PerformanceMode mode, string? voice, bool autoVoice)
+    internal StreamSession(Uri baseUri, string token, string direction, string src, string tgt, PerformanceMode mode, string? voice, bool autoVoice,
+        double speed, double pitch)
     {
         Direction = direction;
-        var q = $"dir={direction}&src={src}&tgt={tgt}&mode={Modes.Wire(mode)}&token={Uri.EscapeDataString(token)}&auto_voice={(autoVoice ? 1 : 0)}";
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        var q = $"dir={direction}&src={src}&tgt={tgt}&mode={Modes.Wire(mode)}&token={Uri.EscapeDataString(token)}&auto_voice={(autoVoice ? 1 : 0)}" +
+                $"&speed={speed.ToString(inv)}&pitch={pitch.ToString(inv)}";
         if (!string.IsNullOrEmpty(voice)) q += "&voice=" + Uri.EscapeDataString(voice);
         uri = new Uri($"ws://{baseUri.Host}:{baseUri.Port}/v1/stream?{q}");
         ws.Options.Proxy = null;

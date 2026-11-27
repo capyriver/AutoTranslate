@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Cicada: the local real-time speech-to-speech translator. WPF in code (no XAML), no NuGet packages.
+       Self-contained single file: double-click Cicada.exe, no .NET install needed. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>Cicada</AssemblyName>
+    <RootNamespace>Cicada.App</RootNamespace>
+    <ApplicationIcon>Assets/cicada.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <Product>Cicada</Product>
+    <Company>Cicada Realtime (fork of wquguru/cicada)</Company>
+    <Description>Local real-time voice translator</Description>
+    <Copyright>Apache-2.0</Copyright>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="System.IO" />
+    <Resource Include="Assets/cicada.ico" />
+    <Resource Include="Assets/Fonts/*.ttf" />
+    <!-- The engine's Python source and the component manifest, made by scripts/build-app.sh. -->
+    <EmbeddedResource Include="Assets/engine.zip" LogicalName="engine.zip" Condition="Exists('Assets/engine.zip')" />
+    <EmbeddedResource Include="Assets/manifest.json" LogicalName="manifest.json" Condition="Exists('Assets/manifest.json')" />
+    <ProjectReference Include="../Cicada.Realtime.Core/Cicada.Realtime.Core.csproj" />
+    <ProjectReference Include="../Cicada.Core/Cicada.Core.csproj" />
+  </ItemGroup>
+</Project>

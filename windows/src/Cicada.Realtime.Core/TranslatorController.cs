@@ -238,7 +238,7 @@ public sealed class TranslatorController
             {
                 var readyOut = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
                 var readyIn = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-                outStream = client.OpenStream("out", cfg.MyLanguage, cfg.TheirLanguage, cfg.Mode, cfg.MyVoiceProfile, autoVoice: true);
+                outStream = client.OpenStream("out", cfg.MyLanguage, cfg.TheirLanguage, cfg.Mode, cfg.MyVoiceProfile, autoVoice: true, cfg.VoiceSpeed, cfg.VoicePitch);
                 inStream = client.OpenStream("in", cfg.TheirLanguage, cfg.MyLanguage, cfg.Mode, null, autoVoice: cfg.CloneRemoteVoice);
                 Wire(outStream, OutgoingAudio, readyOut, cfg);
                 Wire(inStream, IncomingAudio, readyIn, cfg);

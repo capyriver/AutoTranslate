@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-27 06:27:02",
+ "generated": "2026-11-27 07:08:59",
  "machine": {
   "os": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
   "python": "3.13.18",
@@ -342,5 +342,449 @@
     ]
    }
   }
- }
+ },
+ "tts": {
+  "load_s": 4.36,
+  "device": "cpu",
+  "xvec": {
+   "rtf": {
+    "n": 6,
+    "mean": 5.7015,
+    "median": 5.8143,
+    "p95": 6.0822,
+    "p99": 6.1199
+   },
+   "first_phrase_s": {
+    "n": 6,
+    "mean": 15.4766,
+    "median": 13.955,
+    "p95": 23.5885,
+    "p99": 25.2775
+   },
+   "speaker_similarity": {
+    "n": 6,
+    "mean": 0.9402,
+    "median": 0.9483,
+    "p95": 0.953,
+    "p99": 0.9534
+   },
+   "intelligibility_wer": 0.0208,
+   "voice_build_s": {
+    "n": 6,
+    "mean": 0.4511,
+    "median": 0.4495,
+    "p95": 0.5752,
+    "p99": 0.5819
+   },
+   "n": 6,
+   "note": "similarity = cosine of Qwen3-TTS speaker-encoder x-vectors (reference speech vs. synthesized cross-language speech)"
+  },
+  "icl": {
+   "rtf": {
+    "n": 6,
+    "mean": 6.7649,
+    "median": 6.8275,
+    "p95": 6.9864,
+    "p99": 7.0203
+   },
+   "first_phrase_s": {
+    "n": 6,
+    "mean": 17.9366,
+    "median": 18.3659,
+    "p95": 21.2746,
+    "p99": 21.5408
+   },
+   "speaker_similarity": {
+    "n": 6,
+    "mean": 0.9386,
+    "median": 0.946,
+    "p95": 0.9482,
+    "p99": 0.9483
+   },
+   "intelligibility_wer": 0.0938,
+   "voice_build_s": {
+    "n": 6,
+    "mean": 0.4264,
+    "median": 0.4314,
+    "p95": 0.5125,
+    "p99": 0.5273
+   },
+   "n": 6,
+   "note": "similarity = cosine of Qwen3-TTS speaker-encoder x-vectors (reference speech vs. synthesized cross-language speech)"
+  }
+ },
+ "e2e": {
+  "status": {
+   "state": "ready",
+   "plan": {
+    "asr": "whisper-small",
+    "asr_device": "cpu",
+    "mt": "opus-mt",
+    "llm": null,
+    "tts_device": "cpu",
+    "note": "No CUDA GPU: CPU models; translation by opus-mt; neural TTS on CPU (slow)"
+   },
+   "models": {
+    "asr": "whisper-small",
+    "asr_device": "cpu",
+    "mt": "opus-mt",
+    "mt_fallback": null,
+    "mt_routes": {},
+    "tts": "qwen3-tts-0.6b",
+    "tts_device": "cpu"
+   },
+   "progress": [
+    {
+     "step": "plan",
+     "status": "done",
+     "detail": "{'asr': 'whisper-small', 'asr_device': 'cpu', 'mt': 'opus-mt', 'llm': None, 'tts_device': 'cpu', 'note': 'No CUDA GPU: CPU models; translation by opus-mt; neural TTS on CPU (slow)'}",
+     "t": 1795764025.8103392
+    },
+    {
+     "step": "asr",
+     "status": "loading",
+     "detail": "whisper-small on cpu",
+     "t": 1795764025.8116007
+    },
+    {
+     "step": "asr",
+     "status": "done",
+     "detail": "whisper-small (cpu, int8)",
+     "t": 1795764026.8325431
+    },
+    {
+     "step": "mt",
+     "status": "done",
+     "detail": "opus-mt (cpu)",
+     "t": 1795764027.106415
+    },
+    {
+     "step": "tts",
+     "status": "loading",
+     "detail": "Qwen3-TTS on cpu",
+     "t": 1795764027.1064734
+    },
+    {
+     "step": "tts",
+     "status": "done",
+     "detail": "Qwen3-TTS (cpu)",
+     "t": 1795764032.8074493
+    },
+    {
+     "step": "warmup",
+     "status": "asr",
+     "detail": "1974 ms",
+     "t": 1795764034.7821176
+    },
+    {
+     "step": "warmup",
+     "status": "mt",
+     "detail": "47 ms -> Hey, what's up?",
+     "t": 1795764034.8294132
+    },
+    {
+     "step": "warmup",
+     "status": "tts",
+     "detail": "7025 ms",
+     "t": 1795764041.854695
+    }
+   ]
+  },
+  "clips": [
+   {
+    "dir": "out",
+    "id": "1799",
+    "seconds": 7.08,
+    "ref": "Помимо соревнований в среду, Карпендо принимал участие в двух индивидуальных соревнованиях на чемпионатах.",
+    "source": "Помимо соревнований в среду, Карпенда принимал участие в двух индивидуальных соревнованиях на чемпионатах.",
+    "translation": "In addition to the Wednesday competition, Carpenda competed in two individual championships.",
+    "latency_ms": [
+     22885
+    ],
+    "clauses": 1,
+    "errors": []
+   },
+   {
+    "dir": "out",
+    "id": "1697",
+    "seconds": 7.56,
+    "ref": "Он не смог принять препараты, необходимые для облегчения боли, так как они запрещены в Играх.",
+    "source": "Он не смог принять препараты необходимые для облегчения боли, так как они запрещены в играх.",
+    "translation": "He couldn't take the drugs he needed to relieve his pain, Because they're not allowed in games.",
+    "latency_ms": [
+     15572,
+     25965
+    ],
+    "clauses": 2,
+    "errors": []
+   },
+   {
+    "dir": "out",
+    "id": "1694",
+    "seconds": 9.0,
+    "ref": "Дети передаются под опеку по множеству разнообразных причин: от беспризорности до жестокого обращения и даже вымогательств.",
+    "source": "Дети передаются под опеку по множеству разнообразных причин, от беспризорности даже стоковое обращение и даже вымогательств.",
+    "translation": "Children are placed in care for a variety of reasons, I'm not even looking at the street, even through abuse and extortion.",
+    "latency_ms": [
+     21040,
+     26726
+    ],
+    "clauses": 2,
+    "errors": []
+   },
+   {
+    "dir": "out",
+    "id": "1762",
+    "seconds": 7.08,
+    "ref": "Переносчиками являются свиньи, от которых через комаров болезнь затем передаётся человеку.",
+    "source": "переносчиками являются свиньи, от которых через комаров болезнь затем передаётся человеку.",
+    "translation": "The vectors are pigs, which then transmit the disease through mosquitoes.",
+    "latency_ms": [
+     18400
+    ],
+    "clauses": 1,
+    "errors": []
+   },
+   {
+    "dir": "in",
+    "id": "1980",
+    "seconds": 7.92,
+    "ref": "Unfortunately, studying traffic flow is difficult because driver behavior cannot be predicted with one-hundred percent certainty.",
+    "source": "Unfortunately, studying traffic flow is difficult because driver behavior cannot be predicted with 100 % certainty.",
+    "translation": "К сожалению, изучение дорожного потока сложное, потому что поведение водителя невозможно предсказать с 100-процентной уверенностью.",
+    "latency_ms": [
+     21607
+    ],
+    "clauses": 1,
+    "errors": []
+   },
+   {
+    "dir": "in",
+    "id": "1914",
+    "seconds": 5.88,
+    "ref": "Twentieth century research has shown that there are two pools of genetic variation: hidden and expressed.",
+    "source": "20th century research has shown that there are two pools of genetic variation, hidden and expressed.",
+    "translation": "Исследования XX века показали, что существуют два пула генетических вариаций, скрытые и выраженные.",
+    "latency_ms": [
+     26436,
+     39553
+    ],
+    "clauses": 2,
+    "errors": []
+   },
+   {
+    "dir": "in",
+    "id": "1771",
+    "seconds": 8.94,
+    "ref": "Remember that even though music on the main stages may have finished, there may be sections of the festival that will keep playing music until late into the night.",
+    "source": "Remember that even though music on the main stages may have finished, there may be sections of the festival that will keep playing music until late into the night.",
+    "translation": "Помните, что, хотя музыка на основных этапах могла закончиться, На фестивале могут быть секции, которые будут продолжать играть музыку до поздней ночи.",
+    "latency_ms": [
+     29242,
+     38664
+    ],
+    "clauses": 2,
+    "errors": []
+   },
+   {
+    "dir": "in",
+    "id": "1669",
+    "seconds": 7.2,
+    "ref": "Police superintendent Chandra Shekhar Solanki said the accused appeared in court with covered faces.",
+    "source": "Police Superintendent Chandra Shekar Solanki said that accused appeared in court with covered faces.",
+    "translation": "Начальник полиции Чандра Шекар Соланки заявил, что обвиняемый предстал перед судом с покрытыми лицами.",
+    "latency_ms": [
+     21828
+    ],
+    "clauses": 1,
+    "errors": []
+   }
+  ],
+  "engine_metrics": {
+   "asr_partial": {
+    "n": 33,
+    "median_ms": 2289.5,
+    "p95_ms": 3649.1,
+    "p99_ms": 5473.5,
+    "last_ms": 2753.5
+   },
+   "out.asr_partial": {
+    "n": 17,
+    "median_ms": 2377.2,
+    "p95_ms": 3176.0,
+    "p99_ms": 3803.6,
+    "last_ms": 2603.6
+   },
+   "asr": {
+    "n": 8,
+    "median_ms": 2460.8,
+    "p95_ms": 2819.6,
+    "p99_ms": 2894.1,
+    "last_ms": 2458.3
+   },
+   "out.asr": {
+    "n": 4,
+    "median_ms": 2489.5,
+    "p95_ms": 2872.8,
+    "p99_ms": 2904.8,
+    "last_ms": 2315.1
+   },
+   "asr_final_latency": {
+    "n": 8,
+    "median_ms": 3705.9,
+    "p95_ms": 5791.1,
+    "p99_ms": 6042.7,
+    "last_ms": 3251.6
+   },
+   "out.asr_final_latency": {
+    "n": 4,
+    "median_ms": 3705.9,
+    "p95_ms": 5013.3,
+    "p99_ms": 5168.3,
+    "last_ms": 3915.6
+   },
+   "mt": {
+    "n": 12,
+    "median_ms": 225.8,
+    "p95_ms": 408.7,
+    "p99_ms": 435.3,
+    "last_ms": 304.1
+   },
+   "out.mt": {
+    "n": 6,
+    "median_ms": 202.9,
+    "p95_ms": 344.4,
+    "p99_ms": 374.0,
+    "last_ms": 233.2
+   },
+   "voice_build": {
+    "n": 4,
+    "median_ms": 925.7,
+    "p95_ms": 1123.0,
+    "p99_ms": 1145.3,
+    "last_ms": 886.5
+   },
+   "out.voice_build": {
+    "n": 2,
+    "median_ms": 1057.9,
+    "p95_ms": 1141.6,
+    "p99_ms": 1149.1,
+    "last_ms": 964.9
+   },
+   "tts_first": {
+    "n": 12,
+    "median_ms": 14365.4,
+    "p95_ms": 19041.9,
+    "p99_ms": 19943.1,
+    "last_ms": 17902.7
+   },
+   "out.tts_first": {
+    "n": 6,
+    "median_ms": 12446.8,
+    "p95_ms": 15887.6,
+    "p99_ms": 16333.9,
+    "last_ms": 14213.7
+   },
+   "e2e_first_audio": {
+    "n": 12,
+    "median_ms": 24425.4,
+    "p95_ms": 39063.8,
+    "p99_ms": 39455.2,
+    "last_ms": 21827.5
+   },
+   "out.e2e_first_audio": {
+    "n": 6,
+    "median_ms": 21962.7,
+    "p95_ms": 26535.7,
+    "p99_ms": 26687.8,
+    "last_ms": 18399.9
+   },
+   "tts": {
+    "n": 11,
+    "median_ms": 20067.8,
+    "p95_ms": 35536.7,
+    "p99_ms": 38213.3,
+    "last_ms": 32191.0
+   },
+   "out.tts": {
+    "n": 6,
+    "median_ms": 15808.2,
+    "p95_ms": 28573.7,
+    "p99_ms": 31380.3,
+    "last_ms": 17216.5
+   },
+   "in.asr_partial": {
+    "n": 16,
+    "median_ms": 2191.8,
+    "p95_ms": 4127.5,
+    "p99_ms": 5773.9,
+    "last_ms": 2753.5
+   },
+   "in.asr": {
+    "n": 4,
+    "median_ms": 2460.8,
+    "p95_ms": 2515.6,
+    "p99_ms": 2523.0,
+    "last_ms": 2458.3
+   },
+   "in.asr_final_latency": {
+    "n": 4,
+    "median_ms": 3722.7,
+    "p95_ms": 5815.7,
+    "p99_ms": 6047.6,
+    "last_ms": 3251.6
+   },
+   "in.mt": {
+    "n": 6,
+    "median_ms": 312.5,
+    "p95_ms": 413.0,
+    "p99_ms": 436.2,
+    "last_ms": 304.1
+   },
+   "in.voice_build": {
+    "n": 2,
+    "median_ms": 838.8,
+    "p95_ms": 881.7,
+    "p99_ms": 885.6,
+    "last_ms": 886.5
+   },
+   "in.tts_first": {
+    "n": 6,
+    "median_ms": 17532.0,
+    "p95_ms": 19656.4,
+    "p99_ms": 20066.0,
+    "last_ms": 17902.7
+   },
+   "in.e2e_first_audio": {
+    "n": 6,
+    "median_ms": 27839.0,
+    "p95_ms": 39330.6,
+    "p99_ms": 39508.5,
+    "last_ms": 21827.5
+   },
+   "in.tts": {
+    "n": 5,
+    "median_ms": 25159.9,
+    "p95_ms": 37544.1,
+    "p99_ms": 38614.8,
+    "last_ms": 32191.0
+   }
+  },
+  "counters": {},
+  "first_audio_per_utterance_ms": {
+   "n": 8,
+   "mean": 22126.25,
+   "median": 21717.5,
+   "p95": 28259.9,
+   "p99": 29045.58
+  },
+  "first_audio_per_clause_ms": {
+   "n": 12,
+   "mean": 25659.8333,
+   "median": 24425.0,
+   "p95": 39064.05,
+   "p99": 39455.21
+  }
+ },
+ "recommended_mode": "ultra_fast"
 }

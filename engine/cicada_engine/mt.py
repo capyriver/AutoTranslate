@@ -87,19 +87,32 @@ class LlamaMT:
 
 
 class Translator:
-    """Primary backend plus fallback; keeps per-direction context of recent fragments."""
+    """Per-direction routing (primary + fallback) with per-stream context of recent fragments.
 
-    def __init__(self, primary, fallback=None, context_size: int = 3):
+    Routing comes from the benchmark (dist/reports/benchmark-cpu.json, FLEURS): Qwen3-4B is best
+    for ru->en (chrF++ 58.2 vs opus-mt 56.0), opus-mt for en->ru (51.8 vs 47.1, and ~15x faster);
+    the other model is the fallback when a reply fails validation.
+    """
+
+    def __init__(self, primary, fallback=None, context_size: int = 3, routes: dict | None = None):
         self.primary, self.fallback = primary, fallback
+        self.routes = routes or {}
         self.context: dict[str, list[tuple[str, str]]] = {}
         self.context_size = context_size
+
+    def route(self, src: str, tgt: str):
+        return self.routes.get(f"{src}-{tgt}", (self.primary, self.fallback))
+
+    def uses_context(self, src: str, tgt: str) -> bool:
+        return getattr(self.route(src, tgt)[0], "uses_context", False)
 
     def translate(self, text: str, src: str, tgt: str, stream_id: str = "") -> TranslationResult:
         key = f"{stream_id}:{src}-{tgt}"
         ctx = self.context.get(key, [])
-        res = self.primary.translate(text, src, tgt, ctx)
-        if not res.ok and self.fallback is not None:
-            fb = self.fallback.translate(text, src, tgt, ctx)
+        primary, fallback = self.route(src, tgt)
+        res = primary.translate(text, src, tgt, ctx)
+        if not res.ok and fallback is not None:
+            fb = fallback.translate(text, src, tgt, ctx)
             fb.seconds += res.seconds
             if fb.ok or not res.text:
                 fb.reason = f"fallback({res.reason})"

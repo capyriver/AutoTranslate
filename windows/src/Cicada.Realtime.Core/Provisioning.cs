@@ -27,6 +27,7 @@ public sealed class Manifest
     public string PythonVersion { get; set; } = "3.12";
     public List<Component> Components { get; set; } = [];
     public List<string> PipRequirements { get; set; } = [];     // name==version, hashes inside wheels
+    public List<List<string>> PostInstall { get; set; } = [];   // private-python argv, "{root}" = Cicada root
 
     static readonly JsonSerializerOptions Json = new() { WriteIndented = true, PropertyNameCaseInsensitive = true, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault };
     public static Manifest Parse(string json) => JsonSerializer.Deserialize<Manifest>(json, Json) ?? new Manifest();
@@ -63,16 +64,77 @@ public sealed class Provisioner(AppPaths paths, Action<string>? log = null)
         return new InstallCheck(rt, eng, missing, notes);
     }
 
-    /// The offline package sits next to Cicada.exe (or the installer) as a folder.
-    public static string? FindOfflinePackage(string exeDir)
+    /// The offline package sits next to Cicada.exe (or the installer) as a folder, or as the
+    /// release's split archive Cicada-Offline-Package.zip.001, .002… (unpacked here in place).
+    public static string? FindOfflinePackage(string exeDir, Action<string>? progress = null)
     {
-        foreach (var d in new[] { exeDir, Path.GetDirectoryName(exeDir) ?? exeDir })
+        var dirs = new List<string> { exeDir, Path.GetDirectoryName(exeDir.TrimEnd(Path.DirectorySeparatorChar)) ?? exeDir,
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads") };
+        // The installer records the folder it ran from (the offline package is usually beside it).
+        try { var hint = Path.Combine(exeDir, "offline-path.txt"); if (File.Exists(hint)) dirs.Insert(0, File.ReadAllText(hint).Trim()); } catch { }
+        foreach (var d in dirs.Where(Directory.Exists))
         {
             var p = Path.Combine(d, "Cicada-Offline-Package");
             if (File.Exists(Path.Combine(p, "manifest.json"))) return p;
+            var first = Path.Combine(d, "Cicada-Offline-Package.zip.001");
+            if (File.Exists(first))
+            {
+                try { return UnpackSplit(d, progress); }
+                catch (Exception e) { progress?.Invoke("offline package: " + e.Message); }
+            }
         }
         return null;
     }
+
+    /// Reads the parts as one stream (no joined copy on disk) and extracts the stored zip next to them.
+    public static string UnpackSplit(string dir, Action<string>? progress = null)
+    {
+        var parts = Directory.GetFiles(dir, "Cicada-Offline-Package.zip.*").Where(f => int.TryParse(Path.GetExtension(f).TrimStart('.'), out _)).OrderBy(f => f).ToList();
+        var sums = Path.Combine(dir, "Cicada-Offline-Package.sha256");
+        if (File.Exists(sums))
+        {
+            var expected = File.ReadAllLines(sums).Where(l => l.Length > 66).ToDictionary(l => l[66..].Trim(), l => l[..64]);
+            foreach (var part in parts)
+            {
+                progress?.Invoke("verifying " + Path.GetFileName(part));
+                if (!expected.TryGetValue(Path.GetFileName(part), out var want) || Sha256Of(part).GetAwaiter().GetResult() != want)
+                    throw new InvalidDataException(Path.GetFileName(part) + ": checksum mismatch");
+            }
+        }
+        using var stream = new MultiPartStream(parts);
+        using var zip = new ZipArchive(stream, ZipArchiveMode.Read);
+        foreach (var e in zip.Entries)
+        {
+            var dest = Path.GetFullPath(Path.Combine(dir, e.FullName));
+            if (!dest.StartsWith(Path.GetFullPath(dir))) throw new InvalidDataException("bad path in archive");
+            Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+            if (File.Exists(dest) && new FileInfo(dest).Length == e.Length) continue;
+            progress?.Invoke("unpacking " + e.Name);
+            e.ExtractToFile(dest, true);
+        }
+        return Path.Combine(dir, "Cicada-Offline-Package");
+    }
+
+    /// Runs the manifest's post-install steps with the private Python (e.g. model conversion).
+    public async Task<(int Code, string Output)> RunPostInstall(Manifest m, CancellationToken ct)
+    {
+        var all = new StringBuilderLite();
+        foreach (var argv in m.PostInstall)
+        {
+            var psi = new ProcessStartInfo(paths.Python) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+            foreach (var a in argv) psi.ArgumentList.Add(a.Replace("{root}", paths.Root));
+            psi.Environment["PYTHONNOUSERSITE"] = "1";
+            using var p = Process.Start(psi)!;
+            var o = p.StandardOutput.ReadToEndAsync(ct);
+            var e = p.StandardError.ReadToEndAsync(ct);
+            await p.WaitForExitAsync(ct);
+            all.Add(await o); all.Add(await e);
+            if (p.ExitCode != 0) return (p.ExitCode, all.ToString());
+        }
+        return (0, all.ToString());
+    }
+
+    sealed class StringBuilderLite { readonly System.Text.StringBuilder b = new(); public void Add(string s) { if (b.Length < 20000) b.Append(s); } public override string ToString() => b.ToString(); }
 
     public static async Task<string> Sha256Of(string file, CancellationToken ct = default)
     {
@@ -171,6 +233,9 @@ public sealed class Provisioner(AppPaths paths, Action<string>? log = null)
             if (!lines.Contains("import site")) lines.RemoveAll(l => l.Trim() == "#import site");
             if (!lines.Contains("import site")) lines.Add("import site");
             if (!lines.Contains("Lib\\site-packages")) lines.Insert(0, "Lib\\site-packages");
+            // A ._pth file makes Python ignore PYTHONPATH (isolated mode): list the engine folder here
+            // (runtime\python -> ..\..\engine) so `python -m cicada_engine` finds it.
+            if (!lines.Contains("..\\..\\engine")) lines.Insert(1, "..\\..\\engine");
             File.WriteAllLines(pth, lines);
         }
         var pipWheel = Directory.GetFiles(wheelDir, "pip-*.whl").FirstOrDefault() ?? throw new FileNotFoundException("pip wheel missing in " + wheelDir);
@@ -211,5 +276,50 @@ public sealed class Provisioner(AppPaths paths, Action<string>? log = null)
         foreach (var d in new[] { Path.Combine(paths.Data, "voices"), Path.Combine(paths.Data, "transcripts"), Path.Combine(paths.Data, "recordings") })
             if (Directory.Exists(d)) { n += Directory.GetFiles(d, "*", SearchOption.AllDirectories).Length; Directory.Delete(d, true); }
         return n;
+    }
+}
+
+/// Several files read as one seekable stream (the split offline archive).
+public sealed class MultiPartStream : Stream
+{
+    readonly List<FileStream> parts;
+    readonly long[] starts;
+    readonly long length;
+    long pos;
+
+    public MultiPartStream(IEnumerable<string> files)
+    {
+        parts = files.Select(f => new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20)).ToList();
+        starts = new long[parts.Count];
+        long s = 0;
+        for (int i = 0; i < parts.Count; i++) { starts[i] = s; s += parts[i].Length; }
+        length = s;
+    }
+
+    public override bool CanRead => true;
+    public override bool CanSeek => true;
+    public override bool CanWrite => false;
+    public override long Length => length;
+    public override long Position { get => pos; set => pos = value; }
+    public override void Flush() { }
+    public override long Seek(long offset, SeekOrigin origin) => pos = origin switch { SeekOrigin.Begin => offset, SeekOrigin.Current => pos + offset, _ => length + offset };
+    public override void SetLength(long value) => throw new NotSupportedException();
+    public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+    public override int Read(byte[] buffer, int offset, int count)
+    {
+        if (pos >= length) return 0;
+        int i = Array.FindLastIndex(starts, s => s <= pos);
+        var f = parts[i];
+        f.Position = pos - starts[i];
+        int n = f.Read(buffer, offset, (int)Math.Min(count, f.Length - f.Position));
+        pos += n;
+        return n;
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) foreach (var p in parts) p.Dispose();
+        base.Dispose(disposing);
     }
 }

@@ -247,7 +247,7 @@ def create_app(rt: Runtime, token: str, on_shutdown=None) -> FastAPI:
         pipe = DirectionPipeline(name, src, tgt, rt.sched, rt.asr, rt.translator, rt.tts, rt.voices, rt.metrics,
                                  rt.feedback, emit, emit_audio, mode=q.get("mode", rt.mode or "balanced"),
                                  voice_id=q.get("voice") or None, auto_voice=q.get("auto_voice", "1") == "1",
-                                 speak=q.get("speak", "1") == "1")
+                                 speak=q.get("speak", "1") == "1", speed=_num(q.get("speed"), 1.0), pitch=_num(q.get("pitch"), 0.0))
         streams[name] = pipe
         emit({"type": "ready", "dir": name, "src": src, "tgt": tgt, "vad": pipe.vad.kind})
 
@@ -293,3 +293,10 @@ def create_app(rt: Runtime, token: str, on_shutdown=None) -> FastAPI:
             send_task.cancel()
 
     return app
+
+
+def _num(v, default: float) -> float:
+    try:
+        return float(v) if v is not None else default
+    except ValueError:
+        return default
