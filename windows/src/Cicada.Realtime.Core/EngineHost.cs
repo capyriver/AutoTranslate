@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace Cicada.Realtime;
 
 /// Ties child processes to the app's lifetime. On Windows this is a Job Object with
-/// JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE: when Cicada.exe exits for any reason (even a crash or
+/// JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE: when CapyTranslate.exe exits for any reason (even a crash or
 /// Task Manager), the kernel kills every process in the job.
 public interface IProcessGuard : IDisposable
 {

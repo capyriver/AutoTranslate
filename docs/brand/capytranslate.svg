@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8B5CF6"/>
+      <stop offset="0.55" stop-color="#6D28D9"/>
+      <stop offset="1" stop-color="#0E7490"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.3" cy="0.22" r="0.75">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C08A5B"/>
+      <stop offset="1" stop-color="#9A6640"/>
+    </linearGradient>
+    <linearGradient id="muzzle" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#A97449"/>
+      <stop offset="1" stop-color="#83532F"/>
+    </linearGradient>
+    <linearGradient id="cup" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#67E8F9"/>
+      <stop offset="1" stop-color="#0891B2"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#1E0B3F" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <!-- app tile -->
+  <rect x="32" y="32" width="960" height="960" rx="228" fill="url(#bg)"/>
+  <rect x="32" y="32" width="960" height="960" rx="228" fill="url(#glow)"/>
+
+  <!-- speech bubbles: Я → A (translation) -->
+  <g filter="url(#shadow)">
+    <path d="M604 118 h214 a62 62 0 0 1 62 62 v118 a62 62 0 0 1 -62 62 h-104 l-58 52 v-52 h-52 a62 62 0 0 1 -62 -62 v-118 a62 62 0 0 1 62 -62z" fill="#FAFAFA"/>
+    <text x="711" y="285" font-family="Segoe UI, Arial, sans-serif" font-weight="800" font-size="150" fill="#6D28D9" text-anchor="middle">Aa</text>
+  </g>
+  <g filter="url(#shadow)">
+    <path d="M150 196 h168 a52 52 0 0 1 52 52 v96 a52 52 0 0 1 -52 52 h-40 v46 l-52 -46 h-76 a52 52 0 0 1 -52 -52 v-96 a52 52 0 0 1 52 -52z" fill="#22D3EE"/>
+    <text x="234" y="340" font-family="Segoe UI, Arial, sans-serif" font-weight="800" font-size="124" fill="#083344" text-anchor="middle">Яя</text>
+  </g>
+
+  <!-- capybara -->
+  <g filter="url(#shadow)">
+    <!-- headphone band -->
+    <path d="M292 560 C 292 360, 732 360, 732 560" fill="none" stroke="#18181B" stroke-width="44" stroke-linecap="round"/>
+    <path d="M292 560 C 292 360, 732 360, 732 560" fill="none" stroke="#3F3F46" stroke-width="18" stroke-linecap="round"/>
+    <!-- small ears high on the head -->
+    <ellipse cx="372" cy="452" rx="36" ry="30" fill="#8A5A36"/>
+    <ellipse cx="652" cy="452" rx="36" ry="30" fill="#8A5A36"/>
+    <ellipse cx="372" cy="456" rx="18" ry="14" fill="#5E3A20"/>
+    <ellipse cx="652" cy="456" rx="18" ry="14" fill="#5E3A20"/>
+    <!-- long, boxy capybara head with a flat crown -->
+    <path d="M512 436 C 610 436, 676 448, 690 520 C 704 600, 700 720, 680 800 C 660 880, 590 912, 512 912 C 434 912, 364 880, 344 800 C 324 720, 320 600, 334 520 C 348 448, 414 436, 512 436 Z" fill="url(#fur)"/>
+    <!-- the big square muzzle -->
+    <path d="M396 662 C 396 628, 628 628, 628 662 L 636 820 C 636 884, 388 884, 388 820 Z" fill="url(#muzzle)"/>
+    <!-- wide-set nostril slits at the top of the muzzle -->
+    <path d="M452 686 q 20 -10 34 6" fill="none" stroke="#2A1A0F" stroke-width="13" stroke-linecap="round"/>
+    <path d="M572 686 q -20 -10 -34 6" fill="none" stroke="#2A1A0F" stroke-width="13" stroke-linecap="round"/>
+    <!-- calm eyes set high and to the sides -->
+    <ellipse cx="408" cy="560" rx="17" ry="19" fill="#1F140B"/>
+    <ellipse cx="616" cy="560" rx="17" ry="19" fill="#1F140B"/>
+    <circle cx="414" cy="553" r="5" fill="#FFFFFF" opacity="0.9"/>
+    <circle cx="622" cy="553" r="5" fill="#FFFFFF" opacity="0.9"/>
+    <!-- blush -->
+    <ellipse cx="394" cy="616" rx="24" ry="12" fill="#F472B6" opacity="0.45"/>
+    <ellipse cx="630" cy="616" rx="24" ry="12" fill="#F472B6" opacity="0.45"/>
+    <!-- content little smile -->
+    <path d="M490 790 q 22 16 44 0" fill="none" stroke="#3B2618" stroke-width="10" stroke-linecap="round"/>
+    <!-- the famous mandarin on the head -->
+    <circle cx="512" cy="414" r="46" fill="#FB923C"/>
+    <circle cx="498" cy="400" r="14" fill="#FED7AA" opacity="0.7"/>
+    <path d="M512 372 c -10 -30 -44 -34 -58 -22 c 18 4 36 14 46 28 z" fill="#22C55E"/>
+    <!-- ear cups -->
+    <rect x="254" y="540" width="84" height="150" rx="40" fill="url(#cup)"/>
+    <rect x="686" y="540" width="84" height="150" rx="40" fill="url(#cup)"/>
+    <rect x="278" y="568" width="20" height="94" rx="10" fill="#ECFEFF" opacity="0.7"/>
+    <rect x="726" y="568" width="20" height="94" rx="10" fill="#ECFEFF" opacity="0.7"/>
+  </g>
+</svg>

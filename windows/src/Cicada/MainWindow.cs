@@ -27,7 +27,7 @@ sealed class MainWindow : Window
     public MainWindow(Services svc)
     {
         this.svc = svc;
-        Title = "Cicada";
+        Title = "CapyTranslate";
         // Fit the screen it opens on: 1280x820 preferred, never larger than 94 % of the work area.
         var work = SystemParameters.WorkArea;
         Width = Math.Min(1280, work.Width * 0.94); Height = Math.Min(820, work.Height * 0.94);
@@ -38,7 +38,7 @@ sealed class MainWindow : Window
         UseLayoutRounding = true;
         TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
         this.SetResourceReference(BackgroundProperty, "Bg");
-        Icon = System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/Assets/cicada.ico"));
+        Icon = System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/Assets/capytranslate.ico"));
         WindowChrome.SetWindowChrome(this, new WindowChrome { CaptionHeight = 44, ResizeBorderThickness = new Thickness(6), GlassFrameThickness = new Thickness(0), CornerRadius = new CornerRadius(0), UseAeroCaptionButtons = false });
         SourceInitialized += (_, _) => Win32.DarkChrome(new WindowInteropHelper(this).Handle, Theme.IsDark);
         Theme.Changed += () => { if (IsLoaded) Win32.DarkChrome(new WindowInteropHelper(this).Handle, Theme.IsDark); };
@@ -100,10 +100,10 @@ sealed class MainWindow : Window
         side.SetResourceReference(Border.BackgroundProperty, "Bg2");
         side.SetResourceReference(Border.BorderBrushProperty, "Border");
         var dock = new DockPanel { Margin = new Thickness(14, 16, 14, 16) };
-        // Brand: a small orb mark + wordmark.
-        var mark = new Border { Width = 28, Height = 28, CornerRadius = new CornerRadius(14), Margin = new Thickness(0, 0, 10, 0) };
-        mark.Background = new RadialGradientBrush(Color.FromRgb(0xC4, 0xB5, 0xFD), Color.FromRgb(0x6D, 0x28, 0xD9)) { GradientOrigin = new Point(0.35, 0.3) };
-        var brand = Ui.Row(0, mark, Ui.Col(0, Ui.Text("Cicada", 15, "Text", FontWeights.SemiBold), Ui.Text("Realtime Translator", 11, "Text3")));
+        // Brand: the capybara mark + wordmark.
+        var mark = Ui.Logo(32);
+        mark.Margin = new Thickness(0, 0, 10, 0);
+        var brand = Ui.Row(0, mark, Ui.Col(0, Ui.Text("CapyTranslate", 15, "Text", FontWeights.SemiBold), Ui.Text(S.Language == "en" ? "Live voice translator" : "Живой голосовой перевод", 11, "Text3")));
         brand.Margin = new Thickness(6, 4, 0, 22);
         DockPanel.SetDock(brand, Dock.Top);
         dock.Children.Add(brand);

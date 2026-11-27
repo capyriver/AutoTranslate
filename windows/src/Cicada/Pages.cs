@@ -325,8 +325,8 @@ sealed class DevicesPage : Grid, IDisposable
                 Ui.Text(S.T("dev.howto"), 12, "Text3", wrap: TextWrapping.Wrap)),
             PageKit.Section(S.Language == "ru" ? "Маршрутизация" : "Routing",
                 Ui.Text(S.Language == "ru"
-                    ? "Микрофон → распознавание → перевод → ваш клонированный голос → CABLE Input → собеседник.\nЗвук приложения (без Cicada) → распознавание → перевод → голос собеседника → ваши наушники.\nСобственный звук Cicada исключён из захвата, поэтому перевод никогда не попадает обратно в распознавание."
-                    : "Microphone → recognition → translation → your cloned voice → CABLE Input → the call.\nCall app audio (never Cicada's own) → recognition → translation → their voice → your headphones.\nCicada's own output is excluded from capture, so translated speech can never loop back into recognition.", 12, "Text2", wrap: TextWrapping.Wrap)));
+                    ? "Микрофон → распознавание → перевод → ваш клонированный голос → CABLE Input → собеседник.\nЗвук приложения (без CapyTranslate) → распознавание → перевод → голос собеседника → ваши наушники.\nСобственный звук CapyTranslate исключён из захвата, поэтому перевод никогда не попадает обратно в распознавание."
+                    : "Microphone → recognition → translation → your cloned voice → CABLE Input → the call.\nCall app audio (never CapyTranslate's own) → recognition → translation → their voice → your headphones.\nCicada's own output is excluded from capture, so translated speech can never loop back into recognition.", 12, "Text2", wrap: TextWrapping.Wrap)));
         Children.Add(Ui.Scroll(Ui.Col(0, PageKit.Header(S.T("nav.devices")), PageKit.TwoColumns(left, right))));
         timer.Tick += (_, _) =>
         {
@@ -607,7 +607,7 @@ sealed class DiagnosticsPage : Grid, IDisposable
         var c = svc.Provisioner.Check(svc.Config.Mode);
         info.Text = string.Join("\n", new[]
         {
-            $"Cicada {svc.Version} · {Environment.OSVersion} · {(Environment.Is64BitProcess ? "x64" : "x86")}",
+            $"CapyTranslate {svc.Version} · {Environment.OSVersion} · {(Environment.Is64BitProcess ? "x64" : "x86")}",
             $"Root: {svc.Paths.Root}",
             $"Models: {svc.Paths.Models}",
             $"Install: {(c.Ready ? "ready" : c.Problem)}{(c.Notes.Count > 0 ? " · " + string.Join("; ", c.Notes) : "")}",
@@ -623,7 +623,7 @@ sealed class DiagnosticsPage : Grid, IDisposable
                 try { using var p = Process.GetProcessById(pid); lines.Add($"{pid,7}  {p.ProcessName,-18} {p.WorkingSet64 / (1 << 20),6} MB"); }
                 catch { lines.Add($"{pid,7}  (exited)"); }
             }
-        procs.Text = lines.Count == 0 ? (S.Language == "ru" ? "Нет запущенных процессов Cicada (кроме окна)." : "No Cicada child processes running.") : string.Join("\n", lines);
+        procs.Text = lines.Count == 0 ? (S.Language == "ru" ? "Нет запущенных процессов CapyTranslate (кроме окна)." : "No CapyTranslate child processes running.") : string.Join("\n", lines);
         lock (Log.Tail) log.Text = string.Join("\n", Log.Tail.TakeLast(40));
     }
 

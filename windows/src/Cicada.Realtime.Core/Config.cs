@@ -135,7 +135,7 @@ public sealed class AppPaths
     public AppPaths(string? root = null)
     {
         Root = root ?? Environment.GetEnvironmentVariable("CICADA_HOME")
-            ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Cicada");
+            ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CapyTranslate");
     }
 
     public string Settings => Path.Combine(Root, "settings.json");

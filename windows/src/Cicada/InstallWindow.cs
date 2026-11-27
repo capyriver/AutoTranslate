@@ -33,7 +33,7 @@ sealed class InstallWindow : Window
     {
         this.svc = svc;
         this.preview = preview;
-        Title = "Cicada";
+        Title = "CapyTranslate";
         var work = SystemParameters.WorkArea;
         Width = Math.Min(980, work.Width * 0.94); Height = Math.Min(700, work.Height * 0.94);
         MinWidth = Math.Min(760, work.Width); MinHeight = Math.Min(560, work.Height);
@@ -42,7 +42,7 @@ sealed class InstallWindow : Window
         FontFamily = Theme.Sans;
         UseLayoutRounding = true;
         this.SetResourceReference(BackgroundProperty, "Bg");
-        Icon = System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/Assets/cicada.ico"));
+        Icon = System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/Assets/capytranslate.ico"));
         WindowChrome.SetWindowChrome(this, new WindowChrome { CaptionHeight = 40, GlassFrameThickness = new Thickness(0), ResizeBorderThickness = new Thickness(5) });
         SourceInitialized += (_, _) => Win32.DarkChrome(new System.Windows.Interop.WindowInteropHelper(this).Handle, Theme.IsDark);
 
@@ -71,9 +71,10 @@ sealed class InstallWindow : Window
     FrameworkElement TitleBar()
     {
         var bar = new DockPanel { LastChildFill = false };
-        var mark = new Border { Width = 18, Height = 18, CornerRadius = new CornerRadius(9), Margin = new Thickness(16, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
-        mark.Background = new RadialGradientBrush(Color.FromRgb(0xC4, 0xB5, 0xFD), Color.FromRgb(0x6D, 0x28, 0xD9)) { GradientOrigin = new Point(0.35, 0.3) };
-        var brand = Ui.Row(0, mark, Ui.Text("Cicada", 13, "Text2", FontWeights.SemiBold));
+        var mark = Ui.Logo(22);
+        mark.Margin = new Thickness(14, 0, 8, 0);
+        mark.VerticalAlignment = VerticalAlignment.Center;
+        var brand = Ui.Row(0, mark, Ui.Text("CapyTranslate", 13, "Text2", FontWeights.SemiBold));
         brand.VerticalAlignment = VerticalAlignment.Center;
         bar.Children.Add(brand);
         var close = new Border { Width = 46, Height = 40, Background = Brushes.Transparent, Child = Ui.Icon("close", 11, "Text2") };
@@ -117,14 +118,14 @@ sealed class InstallWindow : Window
     {
         stage.Children.Clear();
         var head = Ui.Col(6,
-            Ui.Text(L("Как будет работать Cicada?", "How should Cicada run?"), 26, "Text", FontWeights.SemiBold),
+            Ui.Text(L("Как будет работать CapyTranslate?", "How should CapyTranslate run?"), 26, "Text", FontWeights.SemiBold),
             Ui.Text(L("Выберите, на чём переводить. Ниже видно, что будет скачано и сколько это весит. Всё ставится один раз и работает без интернета.",
                       "Choose what runs the translation. Each card shows exactly what will be downloaded and its size. Installed once, then works offline."),
                     13, "Text2", wrap: TextWrapping.Wrap));
         head.Margin = new Thickness(0, 8, 0, 20);
         if (manifest is null)
         {
-            stage.Children.Add(Ui.Col(0, head, Ui.Card(Ui.Text(L("В этой сборке нет списка компонентов (manifest.json). Соберите Cicada через scripts/build-app.sh после packaging/build_package.py.",
+            stage.Children.Add(Ui.Col(0, head, Ui.Card(Ui.Text(L("В этой сборке нет списка компонентов (manifest.json). Соберите CapyTranslate через scripts/build-app.sh после packaging/build_package.py.",
                 "This build has no component manifest. Build with scripts/build-app.sh after packaging/build_package.py."), 13, "Warn", wrap: TextWrapping.Wrap))));
             return;
         }
@@ -152,7 +153,7 @@ sealed class InstallWindow : Window
         Grid.SetColumn(gpu, 2);
         cards.Children.Add(gpu);
         var note = Ui.Row(8, Ui.Icon("lock", 13, "Text3"),
-            Ui.Text(offline is not null ? L("Найден офлайн-пакет рядом с Cicada: интернет не нужен.", "Offline package found next to Cicada: no internet needed.")
+            Ui.Text(offline is not null ? L("Найден офлайн-пакет рядом с CapyTranslate: интернет не нужен.", "Offline package found next to CapyTranslate: no internet needed.")
                                         : L("Файлы скачиваются с официальных источников и проверяются по SHA-256.", "Files come from official sources and are verified by SHA-256."), 12, "Text3"));
         note.Margin = new Thickness(0, 16, 0, 0);
         var page = new DockPanel();
@@ -378,7 +379,7 @@ sealed class InstallWindow : Window
         var prov = svc.Provisioner;
         var summaryKeys = selection.GroupBy(c => InstallProfiles.Summary([c])[0].Key).ToDictionary(g => g.Key, g => g.ToList());
         using var http = new HttpClient { Timeout = TimeSpan.FromHours(3) };
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("Cicada-Setup/2");
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("CapyTranslate-Setup/2");
         var ui = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
         ui.Tick += (_, _) => Refresh();
         ui.Start();
@@ -445,12 +446,12 @@ sealed class InstallWindow : Window
         done = true;
         var ok = new Border { Width = 72, Height = 72, CornerRadius = new CornerRadius(36), Child = Ui.Icon("check", 34, "Ok", 2.5), HorizontalAlignment = HorizontalAlignment.Center };
         ok.SetResourceReference(Border.BackgroundProperty, "OkSoft");
-        var open = new Btn(L("Открыть Cicada", "Open Cicada"), "primary", "arrow", 52) { HorizontalAlignment = HorizontalAlignment.Center, MinWidth = 260 };
+        var open = new Btn(L("Открыть CapyTranslate", "Open CapyTranslate"), "primary", "arrow", 52) { HorizontalAlignment = HorizontalAlignment.Center, MinWidth = 260 };
         open.Click += () => { Finished?.Invoke(true); Close(); };
         var page = Ui.Col(14, ok,
             Ui.Text(L("Готово", "All set"), 26, "Text", FontWeights.SemiBold),
-            Ui.Text(L($"Установлено {Size(totalBytes)}. Каждый файл проверен по SHA-256. Дальше Cicada работает без интернета.",
-                      $"Installed {Size(totalBytes)}. Every file verified by SHA-256. From now on Cicada works offline."), 13, "Text2", wrap: TextWrapping.Wrap),
+            Ui.Text(L($"Установлено {Size(totalBytes)}. Каждый файл проверен по SHA-256. Дальше CapyTranslate работает без интернета.",
+                      $"Installed {Size(totalBytes)}. Every file verified by SHA-256. From now on CapyTranslate works offline."), 13, "Text2", wrap: TextWrapping.Wrap),
             open);
         foreach (var c in page.Children.OfType<TextBlock>()) { c.HorizontalAlignment = HorizontalAlignment.Center; c.TextAlignment = TextAlignment.Center; }
         page.VerticalAlignment = VerticalAlignment.Center;

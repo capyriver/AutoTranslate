@@ -6,7 +6,7 @@ using Cicada.Realtime;
 namespace Cicada.App;
 
 /// Every process Cicada starts (the engine, and llama-server which the engine starts) lives in this
-/// Job Object. JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE: when Cicada.exe's last handle to the job closes
+/// Job Object. JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE: when CapyTranslate.exe's last handle to the job closes
 /// (normal exit, crash, Task Manager "End task") Windows kills them all. Nothing is orphaned.
 sealed class JobObjectGuard : IProcessGuard
 {

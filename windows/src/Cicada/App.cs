@@ -60,10 +60,10 @@ sealed class Services
         return (c.Ready, c.Problem);
     }
 
-    /// The engine's Python source is inside Cicada.exe; extracted on first run of each version.
+    /// The engine's Python source is inside CapyTranslate.exe; extracted on first run of each version.
     public void EnsureEngineFiles() => ExtractEngine(Paths);
 
-    /// Extracts the engine source embedded in Cicada.exe (GUI, --provision and --selftest all use it).
+    /// Extracts the engine source embedded in CapyTranslate.exe (GUI, --provision and --selftest all use it).
     public static bool ExtractEngine(AppPaths paths)
     {
         try
@@ -106,7 +106,7 @@ static class Program
     {
         var paths = new AppPaths();
         Log.Init(paths.Logs);
-        Log.Write($"Cicada {Assembly.GetExecutingAssembly().GetName().Version} {Environment.OSVersion} args=[{string.Join(" ", args)}]");
+        Log.Write($"CapyTranslate {Assembly.GetExecutingAssembly().GetName().Version} {Environment.OSVersion} args=[{string.Join(" ", args)}]");
 
         if (args.Contains("--selftest") || args.Contains("--provision")) AttachConsole(-1);   // CLI modes print to the calling console
         if (args.Contains("--selftest")) return SelfTest.Run(args, paths).GetAwaiter().GetResult();
@@ -116,7 +116,7 @@ static class Program
         using var single = new Mutex(true, @"Local\Cicada.RealtimeTranslator.Instance", out bool first);
         if (!first)
         {
-            var w = Win32.FindWindow(null, "Cicada");
+            var w = Win32.FindWindow(null, "CapyTranslate");
             if (w != IntPtr.Zero) { Win32.ShowWindow(w, 9); Win32.SetForegroundWindow(w); }
             return 0;
         }
@@ -182,7 +182,7 @@ static class Program
 /// Headless end-to-end check used by CI and the Diagnostics page: the real engine and the real
 /// controller, with WAV files as the microphone and the call, both directions, repeated START/STOP,
 /// and a check that STOP leaves no engine process behind.
-/// Cicada.exe --selftest --mine ru.wav --theirs en.wav [--rounds 3] [--report out.json] [--hold]
+/// CapyTranslate.exe --selftest --mine ru.wav --theirs en.wav [--rounds 3] [--report out.json] [--hold]
 static class SelfTest
 {
     public static async Task<int> Run(string[] args, AppPaths paths)
@@ -306,7 +306,7 @@ static class SelfTest
 }
 
 /// Silent install of the AI runtime and models (CI, IT deployment), same code as the setup wizard:
-/// Cicada.exe --provision [--manifest m.json] [--offline DIR] [--groups core,asr-cpu,...] [--report r.json]
+/// CapyTranslate.exe --provision [--manifest m.json] [--offline DIR] [--groups core,asr-cpu,...] [--report r.json]
 static class Provision
 {
     public static async Task<int> Run(string[] args, AppPaths paths)
@@ -323,7 +323,7 @@ static class Provision
         var comps = manifest.Components.Where(c => groups is null || groups.Contains(c.Group)).ToList();
         var sw = Stopwatch.StartNew();
         using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromHours(3) };
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("Cicada-Setup/2");
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("CapyTranslate-Setup/2");
         int done = 0;
         try
         {

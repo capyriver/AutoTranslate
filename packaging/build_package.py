@@ -4,9 +4,9 @@ with CPython 3.12 (CI does this): pip must evaluate dependency markers for Windo
 python packaging/build_package.py --out dist/pkg [--offline] [--opus-ct2 DIR]
 
 Outputs
-  <out>/manifest.json                     online manifest (official URLs + SHA-256 + sizes), embedded in Cicada.exe
-  <out>/Cicada-Offline-Package/           with --offline: manifest.json + files/<component id>
-  <out>/Cicada-Offline-Package.zip.NNN    with --offline --split: the package as one stored zip in <2 GB parts
+  <out>/manifest.json                     online manifest (official URLs + SHA-256 + sizes), embedded in CapyTranslate.exe
+  <out>/CapyTranslate-Offline-Package/           with --offline: manifest.json + files/<component id>
+  <out>/CapyTranslate-Offline-Package.zip.NNN    with --offline --split: the package as one stored zip in <2 GB parts
 
 Every component pins an exact version/revision; Cicada verifies each file's SHA-256 before use.
 Sources: python.org (embeddable Python), PyPI / download.pytorch.org / pypi.nvidia.com (wheels),
@@ -272,7 +272,7 @@ def main() -> int:
 
     if not a.offline:
         return 0
-    pkg = os.path.join(a.out, "Cicada-Offline-Package")
+    pkg = os.path.join(a.out, "CapyTranslate-Offline-Package")
     files = os.path.join(pkg, "files")
     os.makedirs(files, exist_ok=True)
     offline = []
@@ -305,7 +305,7 @@ def main() -> int:
     total = sum(c["Size"] for c in offline)
     print(f"offline package: {len(offline)} files, {total / 1e9:.2f} GB")
     if a.split:
-        sw = SplitWriter(os.path.join(a.out, "Cicada-Offline-Package.zip"), a.part_mb * 1024 * 1024)
+        sw = SplitWriter(os.path.join(a.out, "CapyTranslate-Offline-Package.zip"), a.part_mb * 1024 * 1024)
         with zipfile.ZipFile(sw, "w", zipfile.ZIP_STORED, allowZip64=True) as zf:
             for root, _, fs in os.walk(pkg):
                 for fn in fs:
@@ -313,7 +313,7 @@ def main() -> int:
                     zf.write(p, os.path.relpath(p, a.out))
         sw.close()
         parts = sw.parts
-        with open(os.path.join(a.out, "Cicada-Offline-Package.sha256"), "w") as f:
+        with open(os.path.join(a.out, "CapyTranslate-Offline-Package.sha256"), "w") as f:
             for p in parts:
                 f.write(f"{sha256_file(p)}  {os.path.basename(p)}\n")
         print(f"split into {len(parts)} parts")

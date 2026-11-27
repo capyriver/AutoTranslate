@@ -1,19 +1,19 @@
 # Third-party notices
 
-Cicada Realtime is distributed under the Apache License 2.0 (see `LICENSE`). It is a modified
+CapyTranslate is distributed under the Apache License 2.0 (see `LICENSE`). It is a modified
 fork of **Cicada** by wquguru (https://github.com/wquguru/cicada, Apache-2.0); see `NOTICE`.
 
-Nothing below is bundled inside `Cicada.exe` unless marked *bundled*. The private AI runtime and
-model files are installed by Cicada's setup from the offline package or from the official sources
+Nothing below is bundled inside `CapyTranslate.exe` unless marked *bundled*. The private AI runtime and
+model files are installed by CapyTranslate's setup from the offline package or from the official sources
 listed here, and each file is verified by SHA-256 before use.
 
-## Bundled in Cicada.exe
+## Bundled in CapyTranslate.exe
 
 | Component | License | Source |
 |---|---|---|
 | .NET 10 runtime (self-contained) | MIT | https://github.com/dotnet/runtime |
 | Geist / Geist Mono fonts (*bundled*) | SIL Open Font License 1.1 (`windows/src/Cicada/Assets/Fonts/OFL-Geist.txt`) | https://github.com/vercel/geist-font |
-| Cicada engine source (*bundled*) | Apache-2.0 | this repository, `engine/` |
+| CapyTranslate engine source (*bundled*) | Apache-2.0 | this repository, `engine/` |
 | Two FLEURS speech samples (*bundled*, benchmark/self-test) | CC BY 4.0 | https://huggingface.co/datasets/google/fleurs |
 | Upstream Cicada Core (VB-Cable constants, provider registry) | Apache-2.0 | https://github.com/wquguru/cicada |
 

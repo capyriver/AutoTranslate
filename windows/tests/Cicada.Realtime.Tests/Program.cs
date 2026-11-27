@@ -177,25 +177,25 @@ await Test("provisioning: verified install, bad checksum rejected, check reports
 await Test("provisioning: split offline archive is verified and unpacked in place", async () =>
 {
     var dir = Tmp();
-    var pkg = Path.Combine(dir, "src", "Cicada-Offline-Package");
+    var pkg = Path.Combine(dir, "src", "CapyTranslate-Offline-Package");
     Directory.CreateDirectory(Path.Combine(pkg, "files"));
     File.WriteAllText(Path.Combine(pkg, "manifest.json"), new Manifest().ToJson());
     var big = new byte[300_000]; new Random(1).NextBytes(big);
     File.WriteAllBytes(Path.Combine(pkg, "files", "blob"), big);
-    var zipPath = Path.Combine(dir, "Cicada-Offline-Package.zip");
+    var zipPath = Path.Combine(dir, "CapyTranslate-Offline-Package.zip");
     System.IO.Compression.ZipFile.CreateFromDirectory(Path.Combine(dir, "src"), zipPath, System.IO.Compression.CompressionLevel.NoCompression, false);
     var all = File.ReadAllBytes(zipPath); File.Delete(zipPath);
     var lines = new List<string>();
     for (int i = 0, k = 1; i < all.Length; i += 100_000, k++)
     {
-        var part = Path.Combine(dir, $"Cicada-Offline-Package.zip.{k:000}");
+        var part = Path.Combine(dir, $"CapyTranslate-Offline-Package.zip.{k:000}");
         File.WriteAllBytes(part, all[i..Math.Min(all.Length, i + 100_000)]);
         lines.Add($"{await Provisioner.Sha256Of(part)}  {Path.GetFileName(part)}");
     }
-    File.WriteAllLines(Path.Combine(dir, "Cicada-Offline-Package.sha256"), lines);
+    File.WriteAllLines(Path.Combine(dir, "CapyTranslate-Offline-Package.sha256"), lines);
     var found = Provisioner.FindOfflinePackage(dir);
     Assert(found is not null && File.ReadAllBytes(Path.Combine(found, "files", "blob")).SequenceEqual(big), "unpacked identical");
-    File.WriteAllBytes(Path.Combine(dir, "Cicada-Offline-Package.zip.002"), new byte[10]);
+    File.WriteAllBytes(Path.Combine(dir, "CapyTranslate-Offline-Package.zip.002"), new byte[10]);
     Directory.Delete(found!, true);
     try { Provisioner.UnpackSplit(dir); Assert(false, "corrupt part accepted"); } catch (InvalidDataException) { }
 });

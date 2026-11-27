@@ -25,7 +25,7 @@ sealed class SetupWizard : Window
     public SetupWizard(Services svc, int startAt = 0)
     {
         this.svc = svc;
-        Title = "Cicada Setup";
+        Title = "CapyTranslate Setup";
         Width = 760; Height = 600; ResizeMode = ResizeMode.CanResize; MinWidth = 640; MinHeight = 520;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         FontFamily = Theme.Sans;
@@ -170,7 +170,7 @@ sealed class SetupWizard : Window
             try
             {
                 using var http = new HttpClient(new SocketsHttpHandler { AutomaticDecompression = System.Net.DecompressionMethods.None }) { Timeout = TimeSpan.FromHours(3) };
-                http.DefaultRequestHeaders.UserAgent.ParseAdd("Cicada-Setup/2");
+                http.DefaultRequestHeaders.UserAgent.ParseAdd("CapyTranslate-Setup/2");
                 var comps = manifest.Components.ToList();
                 long done = 0;
                 foreach (var c in comps)

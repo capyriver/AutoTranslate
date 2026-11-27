@@ -6,9 +6,9 @@
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
     <UseWPF>true</UseWPF>
-    <AssemblyName>Cicada</AssemblyName>
+    <AssemblyName>CapyTranslate</AssemblyName>
     <RootNamespace>Cicada.App</RootNamespace>
-    <ApplicationIcon>Assets/cicada.ico</ApplicationIcon>
+    <ApplicationIcon>Assets/capytranslate.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <SelfContained>true</SelfContained>
@@ -16,14 +16,15 @@
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
-    <Product>Cicada</Product>
-    <Company>Cicada Realtime (fork of wquguru/cicada)</Company>
+    <Product>CapyTranslate</Product>
+    <Company>CapyTranslate (fork of wquguru/cicada)</Company>
     <Description>Local real-time voice translator</Description>
     <Copyright>Apache-2.0</Copyright>
   </PropertyGroup>
   <ItemGroup>
     <Using Include="System.IO" />
-    <Resource Include="Assets/cicada.ico" />
+    <Resource Include="Assets/capytranslate.ico" />
+    <Resource Include="Assets/capy-256.png" />
     <Resource Include="Assets/Fonts/*.ttf" />
     <!-- The engine's Python source and the component manifest, made by scripts/build-app.sh. -->
     <EmbeddedResource Include="Assets/engine.zip" LogicalName="engine.zip" Condition="Exists('Assets/engine.zip')" />

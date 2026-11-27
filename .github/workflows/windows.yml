@@ -1,7 +1,7 @@
 name: windows
 
 # Clean-machine verification on GitHub's windows-latest (no GPU): build, unit tests, silent install of
-# Cicada-Setup-x64.exe, provisioning through Cicada.exe's own code, a both-directions self-test with
+# CapyTranslate-Setup-x64.exe, provisioning through CapyTranslate.exe's own code, a both-directions self-test with
 # the real engine, crash cleanup, and a GUI smoke test with screenshots. A commit message containing
 # [release] also builds the offline package and publishes a GitHub Release.
 on:
@@ -72,32 +72,32 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
           Copy-Item dist/pkg/manifest.json dist/reports/manifest.json
 
-      - name: Build Cicada.exe and Cicada-Setup-x64.exe
+      - name: Build CapyTranslate.exe and CapyTranslate-Setup-x64.exe
         shell: bash
         run: |
           export PATH="/c/Program Files (x86)/NSIS:$PATH"
           ./scripts/build-app.sh
-          sha256sum dist/out/Cicada.exe dist/out/Cicada-Setup-x64.exe | tee dist/reports/build-sha256.txt
+          sha256sum dist/out/CapyTranslate.exe dist/out/CapyTranslate-Setup-x64.exe | tee dist/reports/build-sha256.txt
 
       - name: Silent install (per-user, no admin)
         shell: pwsh
         run: |
-          $p = Start-Process dist/out/Cicada-Setup-x64.exe -ArgumentList "/S" -Wait -PassThru
+          $p = Start-Process dist/out/CapyTranslate-Setup-x64.exe -ArgumentList "/S" -Wait -PassThru
           "setup exit $($p.ExitCode)"
-          $exe = "$env:LOCALAPPDATA\Programs\Cicada\Cicada.exe"
-          if (-not (Test-Path $exe)) { throw "Cicada.exe not installed" }
-          Get-ChildItem "$env:LOCALAPPDATA\Programs\Cicada"
-          Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Cicada\Cicada.lnk"
+          $exe = "$env:LOCALAPPDATA\Programs\CapyTranslate\CapyTranslate.exe"
+          if (-not (Test-Path $exe)) { throw "CapyTranslate.exe not installed" }
+          Get-ChildItem "$env:LOCALAPPDATA\Programs\CapyTranslate"
+          Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\CapyTranslate\CapyTranslate.lnk"
 
-      - name: Provision the private runtime with Cicada.exe itself (CPU set)
+      - name: Provision the private runtime with CapyTranslate.exe itself (CPU set)
         shell: pwsh
         timeout-minutes: 60
         run: |
-          $exe = "$env:LOCALAPPDATA\Programs\Cicada\Cicada.exe"
+          $exe = "$env:LOCALAPPDATA\Programs\CapyTranslate\CapyTranslate.exe"
           $p = Start-Process $exe -ArgumentList "--provision","--groups","core,asr-cpu,mt-src,tts","--report","$PWD\dist\reports\provision-windows.json" -Wait -PassThru -NoNewWindow
           Get-Content dist/reports/provision-windows.json
-          if ($p.ExitCode -ne 0) { Get-Content "$env:LOCALAPPDATA\Cicada\logs\cicada.log" -Tail 80; exit 1 }
-          Get-ChildItem "$env:LOCALAPPDATA\Cicada" | Format-Table Name
+          if ($p.ExitCode -ne 0) { Get-Content "$env:LOCALAPPDATA\CapyTranslate\logs\cicada.log" -Tail 80; exit 1 }
+          Get-ChildItem "$env:LOCALAPPDATA\CapyTranslate" | Format-Table Name
 
       - name: Self-test, both directions, 2x START/STOP (real engine, CPU)
         shell: pwsh
@@ -105,31 +105,31 @@ jobs:
         env:
           CICADA_FORCE_NEURAL_TTS: "1"
         run: |
-          $exe = "$env:LOCALAPPDATA\Programs\Cicada\Cicada.exe"
+          $exe = "$env:LOCALAPPDATA\Programs\CapyTranslate\CapyTranslate.exe"
           $a = "engine/cicada_engine/assets"
           $p = Start-Process $exe -ArgumentList "--selftest","--mine","$PWD\$a\sample_ru.wav","--theirs","$PWD\$a\sample_en.wav","--rounds","2","--timeout-min","25","--save-audio","$PWD\dist\reports\selftest-audio","--report","$PWD\dist\reports\selftest-windows.json" -Wait -PassThru -NoNewWindow
           Get-Content dist/reports/selftest-windows.json
-          $left = Get-Process python -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$env:LOCALAPPDATA\Cicada\*" }
+          $left = Get-Process python -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$env:LOCALAPPDATA\CapyTranslate\*" }
           if ($left) { $left | Format-Table Id, Path; throw "engine processes left after STOP" }
-          if ($p.ExitCode -ne 0) { Get-Content "$env:LOCALAPPDATA\Cicada\logs\cicada.log" -Tail 120; exit 1 }
+          if ($p.ExitCode -ne 0) { Get-Content "$env:LOCALAPPDATA\CapyTranslate\logs\cicada.log" -Tail 120; exit 1 }
 
       - name: Verify the synthesized speech says the translation (re-recognized, WER <= 0.4)
         shell: pwsh
         run: |
-          $py = "$env:LOCALAPPDATA\Cicada\runtime\python\python.exe"
-          & $py -X utf8 -m cicada_engine.verify --models "$env:LOCALAPPDATA\Cicada\models" --report dist/reports/selftest-windows.json --audio dist/reports/selftest-audio --out dist/reports/speech-verify-windows.json
+          $py = "$env:LOCALAPPDATA\CapyTranslate\runtime\python\python.exe"
+          & $py -X utf8 -m cicada_engine.verify --models "$env:LOCALAPPDATA\CapyTranslate\models" --report dist/reports/selftest-windows.json --audio dist/reports/selftest-audio --out dist/reports/speech-verify-windows.json
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
-      - name: Crash cleanup (kill Cicada.exe; the Job Object must end the engine)
+      - name: Crash cleanup (kill CapyTranslate.exe; the Job Object must end the engine)
         shell: pwsh
         run: |
-          $exe = "$env:LOCALAPPDATA\Programs\Cicada\Cicada.exe"
+          $exe = "$env:LOCALAPPDATA\Programs\CapyTranslate\CapyTranslate.exe"
           $a = "engine/cicada_engine/assets"
-          Remove-Item "$env:LOCALAPPDATA\Cicada\selftest-hold.json" -ErrorAction SilentlyContinue
+          Remove-Item "$env:LOCALAPPDATA\CapyTranslate\selftest-hold.json" -ErrorAction SilentlyContinue
           $p = Start-Process $exe -ArgumentList "--selftest","--hold","--mine","$PWD\$a\sample_ru.wav","--theirs","$PWD\$a\sample_en.wav","--rounds","1" -PassThru -NoNewWindow
           $deadline = (Get-Date).AddMinutes(10)
-          while (-not (Test-Path "$env:LOCALAPPDATA\Cicada\selftest-hold.json")) { if ((Get-Date) -gt $deadline) { throw "engine did not start" }; Start-Sleep 2 }
-          $hold = Get-Content "$env:LOCALAPPDATA\Cicada\selftest-hold.json" | ConvertFrom-Json
+          while (-not (Test-Path "$env:LOCALAPPDATA\CapyTranslate\selftest-hold.json")) { if ((Get-Date) -gt $deadline) { throw "engine did not start" }; Start-Sleep 2 }
+          $hold = Get-Content "$env:LOCALAPPDATA\CapyTranslate\selftest-hold.json" | ConvertFrom-Json
           "app $($hold.pid) engine $($hold.engine) job members $($hold.members -join ',')"
           Stop-Process -Id $hold.pid -Force
           Start-Sleep 5
@@ -143,8 +143,8 @@ jobs:
         shell: pwsh
         run: |
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-          $exe = "$env:LOCALAPPDATA\Programs\Cicada\Cicada.exe"
-          $cfg = "$env:LOCALAPPDATA\Cicada\settings.json"
+          $exe = "$env:LOCALAPPDATA\Programs\CapyTranslate\CapyTranslate.exe"
+          $cfg = "$env:LOCALAPPDATA\CapyTranslate\settings.json"
           $s = if (Test-Path $cfg) { Get-Content $cfg | ConvertFrom-Json } else { [pscustomobject]@{} }
           $s | Add-Member -Force SetupCompleted $true
           $s | ConvertTo-Json | Set-Content $cfg
@@ -160,7 +160,7 @@ jobs:
             $p = Start-Process $exe -PassThru
             Start-Sleep 12
             $p.Refresh()
-            if ($p.HasExited) { Get-Content "$env:LOCALAPPDATA\Cicada\logs\cicada.log" -Tail 60; throw "app exited early ($($p.ExitCode))" }
+            if ($p.HasExited) { Get-Content "$env:LOCALAPPDATA\CapyTranslate\logs\cicada.log" -Tail 60; throw "app exited early ($($p.ExitCode))" }
             "window: '$($p.MainWindowTitle)'"
             Shot "dashboard-$lang"
             $p.CloseMainWindow() | Out-Null
@@ -170,7 +170,7 @@ jobs:
           foreach ($mode in @("choice", "progress")) {
             $a = @("--install-preview"); if ($mode -eq "progress") { $a += "progress" }
             $p = Start-Process $exe -ArgumentList $a -PassThru; Start-Sleep 10
-            $p.Refresh(); if ($p.HasExited) { Get-Content "$env:LOCALAPPDATA\Cicada\logs\cicada.log" -Tail 60; throw "installer preview exited" }
+            $p.Refresh(); if ($p.HasExited) { Get-Content "$env:LOCALAPPDATA\CapyTranslate\logs\cicada.log" -Tail 60; throw "installer preview exited" }
             Shot "install-$mode"; Stop-Process -Id $p.Id; Start-Sleep 2
           }
           # Every page (Ctrl+1..7) must render: dark, Russian.
@@ -181,7 +181,7 @@ jobs:
           for ($i = 0; $i -lt $pages.Count; $i++) {
             $null = $sh.AppActivate($p.Id); Start-Sleep -Milliseconds 400
             $sh.SendKeys("^$($i + 1)"); Start-Sleep 2
-            $p.Refresh(); if ($p.HasExited) { Get-Content "$env:LOCALAPPDATA\Cicada\logs\cicada.log" -Tail 60; throw "app exited on page $($pages[$i])" }
+            $p.Refresh(); if ($p.HasExited) { Get-Content "$env:LOCALAPPDATA\CapyTranslate\logs\cicada.log" -Tail 60; throw "app exited on page $($pages[$i])" }
             Shot "page-$($i + 1)-$($pages[$i])"
           }
           $p.CloseMainWindow() | Out-Null; if (-not $p.WaitForExit(20000)) { throw "app did not close" }
@@ -193,24 +193,24 @@ jobs:
           $s | Add-Member -Force Theme "light"; $s | Add-Member -Force UiLanguage "en"; $s | ConvertTo-Json | Set-Content $cfg
           $p = Start-Process $exe -PassThru; Start-Sleep 12; Shot "dashboard-light"; $p.CloseMainWindow() | Out-Null; $p.WaitForExit(20000) | Out-Null
           Start-Sleep 2
-          $left = Get-Process | Where-Object { $_.Path -like "$env:LOCALAPPDATA\Cicada\*" -or $_.Path -like "$env:LOCALAPPDATA\Programs\Cicada\*" }
+          $left = Get-Process | Where-Object { $_.Path -like "$env:LOCALAPPDATA\CapyTranslate\*" -or $_.Path -like "$env:LOCALAPPDATA\Programs\CapyTranslate\*" }
           if ($left) { $left | Format-Table Id, Path; throw "processes left after closing" }
-          Get-Content "$env:LOCALAPPDATA\Cicada\logs\cicada.log" -Tail 40
+          Get-Content "$env:LOCALAPPDATA\CapyTranslate\logs\cicada.log" -Tail 40
 
       - name: Uninstall
         shell: pwsh
         run: |
-          $p = Start-Process "$env:LOCALAPPDATA\Programs\Cicada\Uninstall.exe" -ArgumentList "/S" -Wait -PassThru
+          $p = Start-Process "$env:LOCALAPPDATA\Programs\CapyTranslate\Uninstall.exe" -ArgumentList "/S" -Wait -PassThru
           Start-Sleep 3
-          "uninstall exit $($p.ExitCode); exe present: $(Test-Path "$env:LOCALAPPDATA\Programs\Cicada\Cicada.exe")"
+          "uninstall exit $($p.ExitCode); exe present: $(Test-Path "$env:LOCALAPPDATA\Programs\CapyTranslate\CapyTranslate.exe")"
 
       - name: Collect logs
         if: always()
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force dist/reports/logs | Out-Null
-          Copy-Item "$env:LOCALAPPDATA\Cicada\logs\*" dist/reports/logs -ErrorAction SilentlyContinue
-          Copy-Item "$env:LOCALAPPDATA\Cicada\*.json" dist/reports/logs -ErrorAction SilentlyContinue
+          Copy-Item "$env:LOCALAPPDATA\CapyTranslate\logs\*" dist/reports/logs -ErrorAction SilentlyContinue
+          Copy-Item "$env:LOCALAPPDATA\CapyTranslate\*.json" dist/reports/logs -ErrorAction SilentlyContinue
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -219,10 +219,10 @@ jobs:
           path: dist/reports/**
       - uses: actions/upload-artifact@v4
         with:
-          name: cicada-windows-x64
+          name: capytranslate-windows-x64
           path: |
-            dist/out/Cicada.exe
-            dist/out/Cicada-Setup-x64.exe
+            dist/out/CapyTranslate.exe
+            dist/out/CapyTranslate-Setup-x64.exe
 
   release:
     if: contains(github.event.head_commit.message, '[release]')
@@ -262,7 +262,7 @@ jobs:
         run: |
           python packaging/build_package.py --out dist/pkg --offline --split --opus-ct2 dist/opus
           if ($LASTEXITCODE -ne 0) { exit 1 }
-          Remove-Item -Recurse -Force dist/pkg/cache, dist/pkg/Cicada-Offline-Package
+          Remove-Item -Recurse -Force dist/pkg/cache, dist/pkg/CapyTranslate-Offline-Package
           Get-ChildItem dist/pkg | Format-Table Name, Length
       - name: Build exe + installer
         shell: bash
@@ -276,7 +276,7 @@ jobs:
           v=$(cat VERSION)
           tag="v$v-${GITHUB_SHA::7}"
           cp docs/INSTALL.md dist/out/INSTALL.md
-          (cd dist/out && sha256sum Cicada.exe Cicada-Setup-x64.exe > checksums.txt)
-          gh release create "$tag" --target "$GITHUB_SHA" --title "Cicada $v" --notes-file docs/RELEASE_NOTES.md \
-            dist/out/Cicada.exe dist/out/Cicada-Setup-x64.exe dist/out/checksums.txt dist/out/INSTALL.md \
-            dist/pkg/manifest.json dist/pkg/Cicada-Offline-Package.sha256 dist/pkg/Cicada-Offline-Package.zip.*
+          (cd dist/out && sha256sum CapyTranslate.exe CapyTranslate-Setup-x64.exe > checksums.txt)
+          gh release create "$tag" --target "$GITHUB_SHA" --title "CapyTranslate $v" --notes-file docs/RELEASE_NOTES.md \
+            dist/out/CapyTranslate.exe dist/out/CapyTranslate-Setup-x64.exe dist/out/checksums.txt dist/out/INSTALL.md \
+            dist/pkg/manifest.json dist/pkg/CapyTranslate-Offline-Package.sha256 dist/pkg/CapyTranslate-Offline-Package.zip.*

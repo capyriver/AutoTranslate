@@ -91,8 +91,8 @@ public sealed class Provisioner(AppPaths paths, Action<string>? log = null)
         return new InstallCheck(rt, eng, missing, notes);
     }
 
-    /// The offline package sits next to Cicada.exe (or the installer) as a folder, or as the
-    /// release's split archive Cicada-Offline-Package.zip.001, .002… (unpacked here in place).
+    /// The offline package sits next to CapyTranslate.exe (or the installer) as a folder, or as the
+    /// release's split archive CapyTranslate-Offline-Package.zip.001, .002… (unpacked here in place).
     public static string? FindOfflinePackage(string exeDir, Action<string>? progress = null)
     {
         var dirs = new List<string> { exeDir, Path.GetDirectoryName(exeDir.TrimEnd(Path.DirectorySeparatorChar)) ?? exeDir,
@@ -101,9 +101,9 @@ public sealed class Provisioner(AppPaths paths, Action<string>? log = null)
         try { var hint = Path.Combine(exeDir, "offline-path.txt"); if (File.Exists(hint)) dirs.Insert(0, File.ReadAllText(hint).Trim()); } catch { }
         foreach (var d in dirs.Where(Directory.Exists))
         {
-            var p = Path.Combine(d, "Cicada-Offline-Package");
+            var p = Path.Combine(d, "CapyTranslate-Offline-Package");
             if (File.Exists(Path.Combine(p, "manifest.json"))) return p;
-            var first = Path.Combine(d, "Cicada-Offline-Package.zip.001");
+            var first = Path.Combine(d, "CapyTranslate-Offline-Package.zip.001");
             if (File.Exists(first))
             {
                 try { return UnpackSplit(d, progress); }
@@ -116,8 +116,8 @@ public sealed class Provisioner(AppPaths paths, Action<string>? log = null)
     /// Reads the parts as one stream (no joined copy on disk) and extracts the stored zip next to them.
     public static string UnpackSplit(string dir, Action<string>? progress = null)
     {
-        var parts = Directory.GetFiles(dir, "Cicada-Offline-Package.zip.*").Where(f => int.TryParse(Path.GetExtension(f).TrimStart('.'), out _)).OrderBy(f => f).ToList();
-        var sums = Path.Combine(dir, "Cicada-Offline-Package.sha256");
+        var parts = Directory.GetFiles(dir, "CapyTranslate-Offline-Package.zip.*").Where(f => int.TryParse(Path.GetExtension(f).TrimStart('.'), out _)).OrderBy(f => f).ToList();
+        var sums = Path.Combine(dir, "CapyTranslate-Offline-Package.sha256");
         if (File.Exists(sums))
         {
             var expected = File.ReadAllLines(sums).Where(l => l.Length > 66).ToDictionary(l => l[66..].Trim(), l => l[..64]);
@@ -139,7 +139,7 @@ public sealed class Provisioner(AppPaths paths, Action<string>? log = null)
             progress?.Invoke("unpacking " + e.Name);
             e.ExtractToFile(dest, true);
         }
-        return Path.Combine(dir, "Cicada-Offline-Package");
+        return Path.Combine(dir, "CapyTranslate-Offline-Package");
     }
 
     /// Runs the manifest's post-install steps with the private Python (e.g. model conversion).
@@ -278,7 +278,7 @@ public sealed class Provisioner(AppPaths paths, Action<string>? log = null)
         return (p.ExitCode, (await o) + (await e));
     }
 
-    /// Engine source ships inside Cicada.exe (zip resource); extract when the version changes.
+    /// Engine source ships inside CapyTranslate.exe (zip resource); extract when the version changes.
     public static bool ExtractEngine(Stream zip, string version, string dest)
     {
         var stamp = Path.Combine(dest, ".version");

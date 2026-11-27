@@ -1,4 +1,6 @@
-# Cicada Realtime — local real-time voice translator for Windows
+<p align="center"><img src="docs/brand/capytranslate-512.png" width="160" alt="CapyTranslate"></p>
+
+# CapyTranslate — local real-time voice translator for Windows
 
 Two people, two languages, one button. You speak Russian; the other side hears English **in your
 cloned voice**. They speak English; you hear Russian **in theirs**. Both directions at once, fully on
@@ -21,7 +23,7 @@ dependency on the paid Ling cloud API is replaced by a local inference engine.
                                         │  cicada_engine (local)   │──────┤
                                         │ Silero VAD               │      │
  Call app audio ──process loopback──────▶ faster-whisper (streaming│      └── Headphones
-  (never Cicada's own output)           │  LocalAgreement-2)       │          (their cloned voice, Russian)
+  (never CapyTranslate's own output)           │  LocalAgreement-2)       │          (their cloned voice, Russian)
                                         │ clause MT: Qwen3-4B /    │
                                         │  opus-mt (per direction) │
                                         │ Qwen3-TTS voice cloning  │
@@ -29,10 +31,10 @@ dependency on the paid Ling cloud API is replaced by a local inference engine.
                                          127.0.0.1 only · per-launch token
 ```
 
-- **`Cicada.exe`** (.NET 10 WPF, UI in code, self-contained single file). It handles the audio
+- **`CapyTranslate.exe`** (.NET 10 WPF, UI in code, self-contained single file). It handles the audio
   engine (WASAPI capture/render, process loopback, per-app session volume, jitter buffers,
   limiter, crossfades), the one-button lifecycle, the UI and setup. Every child process runs in a
-  **Job Object with kill-on-close**: closing, crashing or killing Cicada ends the engine and
+  **Job Object with kill-on-close**: closing, crashing or killing CapyTranslate ends the engine and
   `llama-server` too.
 - **`cicada_engine`** (Python, private embedded runtime). It runs two independent streaming
   pipelines that share three scheduling lanes (ASR / MT / TTS), so recognition of the next clause
@@ -46,7 +48,7 @@ dependency on the paid Ling cloud API is replaced by a local inference engine.
     in the wrong language, or lose a number. A rejected reply falls back to the other model, and is
     never spoken unverified.
   - **Noise guards.** Whisper's subtitle hallucinations, music, noise and repetition loops are
-    dropped. A feedback guard drops any recognized text that matches something Cicada itself just
+    dropped. A feedback guard drops any recognized text that matches something CapyTranslate itself just
     synthesized.
   - **Voices.** Your Voice Studio profile, or an automatic clone built from your first sentences.
     The remote speaker is cloned from their own speech. Clone prompts are cached, never rebuilt per
@@ -83,7 +85,7 @@ cross-language synthesized speech), so it is optimistic compared with an indepen
   audio, median **21.7 s**, P95 28.3 s, P99 29.0 s per utterance (n = 8, both directions). This is
   dominated by neural voice cloning at about 6× slower than real time. Speech end → translated text
   (Windows-voice path) is a few seconds on the same CPU
-  (`dist/reports/benchmark-cpu-windows-voice-path.json`). **This is why Cicada uses the Windows
+  (`dist/reports/benchmark-cpu-windows-voice-path.json`). **This is why CapyTranslate uses the Windows
   voice when there is no NVIDIA GPU.**
 - **On the RTX 3050 8 GB target: not measured.** No GPU was available while building. The
   < 500 ms / < 1 s goals are targets, not claims. To measure your own PC, use AI Models › Run
@@ -108,7 +110,7 @@ skips the LLM.
 ## Build
 ```bash
 # Linux or Windows (Git Bash). Needs .NET 10 SDK, NSIS (makensis), Python 3.
-./scripts/build-app.sh                       # dist/out/Cicada.exe, dist/out/Cicada-Setup-x64.exe
+./scripts/build-app.sh                       # dist/out/CapyTranslate.exe, dist/out/CapyTranslate-Setup-x64.exe
 python packaging/build_package.py --out dist/pkg [--offline --split --opus-ct2 DIR]   # on Windows
 ```
 The `windows` GitHub Actions workflow builds everything and tests it on a clean `windows-latest`
@@ -131,14 +133,14 @@ Reports are in `dist/reports/`.
 - Silence, music and noise produce no speech.
 - Prompt-injection text gets translated, not obeyed.
 - Engine shutdown and parent-death cleanup work.
-- `Cicada.exe` and `Cicada-Setup-x64.exe` build.
+- `CapyTranslate.exe` and `CapyTranslate-Setup-x64.exe` build.
 
 **Verified on a clean Windows runner** (GitHub Actions `windows-latest`, Windows Server 2025, no GPU;
 run #14, reports and screenshots in `dist/reports/windows-ci/`):
 - 17 + 221 unit tests pass.
 - The pinned manifest builds: 136 components, each with an official URL and SHA-256.
-- `Cicada.exe` and `Cicada-Setup-x64.exe` build. Silent per-user install and uninstall work.
-- `Cicada.exe --provision` installs 128 components with SHA-256 checks. pip runs offline, and the
+- `CapyTranslate.exe` and `CapyTranslate-Setup-x64.exe` build. Silent per-user install and uninstall work.
+- `CapyTranslate.exe --provision` installs 128 components with SHA-256 checks. pip runs offline, and the
   OPUS-MT models are converted locally.
 - **Both directions, real engine, 2× START/STOP:**
   - RU→EN: "After that, he was moved to Adenbrook Hospital in Kembreng." This is the CPU recognizer
@@ -146,7 +148,7 @@ run #14, reports and screenshots in `dist/reports/windows-ci/`):
   - EN→RU: «Термин «жучок» используется энтомологами в формальном смысле для этой группы насекомых.»
   - The synthesized speech was re-recognized: WER 0.0 for Russian, 0.1–0.2 for English.
   - The engine process is gone 5–13 ms after STOP.
-- Force-killing `Cicada.exe` leaves no child processes, via the Job Object.
+- Force-killing `CapyTranslate.exe` leaves no child processes, via the Job Object.
 - Screenshots of all 7 pages, the setup wizard and the CPU/GPU installer render.
 
 **Not verified (no hardware available).**
@@ -159,7 +161,7 @@ run #14, reports and screenshots in `dist/reports/windows-ci/`):
 ## Privacy
 All processing is local. The engine binds 127.0.0.1 with a random per-launch token. Recordings and
 transcripts are not stored unless you enable it. Voice profiles live in
-`%LOCALAPPDATA%\Cicada\data\voices` and can be deleted in one click. Logs contain timings and states,
+`%LOCALAPPDATA%\CapyTranslate\data\voices` and can be deleted in one click. Logs contain timings and states,
 never what was said.
 
 ## Licenses

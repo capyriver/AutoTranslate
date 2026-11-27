@@ -23,6 +23,14 @@ static class Ui
 
     public static TextBlock Label(string key, double size = 13, string color = "Text", FontWeight? weight = null) => Text(Cicada.Realtime.Strings.T(key), size, color, weight);
 
+    /// The CapyTranslate mark (capybara with headphones and translation bubbles).
+    public static Image Logo(double size) => new()
+    {
+        Width = size, Height = size,
+        Source = new System.Windows.Media.Imaging.BitmapImage(new Uri("pack://application:,,,/Assets/capy-256.png")),
+        SnapsToDevicePixels = true,
+    };
+
     public static Border Card(UIElement child, double padding = 18, double radius = 14)
     {
         var b = new Border { Child = child, Padding = new Thickness(padding), CornerRadius = new CornerRadius(radius), BorderThickness = new Thickness(1), SnapsToDevicePixels = true };
