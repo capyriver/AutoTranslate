@@ -37,8 +37,15 @@ jobs:
       - name: Install NSIS (installer compiler)
         shell: pwsh
         run: |
-          if (-not (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) { choco install nsis -y --no-progress | Select-Object -Last 3 }
-          & "C:\Program Files (x86)\NSIS\makensis.exe" -VERSION
+          $mk = "C:\Program Files (x86)\NSIS\makensis.exe"
+          # The community feed fails now and then: retry, then fall back to winget.
+          for ($i = 1; $i -le 3 -and -not (Test-Path $mk); $i++) {
+            choco install nsis -y --no-progress | Select-Object -Last 3
+            if (-not (Test-Path $mk)) { Write-Host "::warning::choco nsis attempt $i failed"; Start-Sleep (20 * $i) }
+          }
+          if (-not (Test-Path $mk)) { winget install --id NSIS.NSIS -e --silent --accept-source-agreements --accept-package-agreements | Select-Object -Last 3 }
+          if (-not (Test-Path $mk)) { throw "NSIS could not be installed" }
+          & $mk -VERSION
 
       - name: Unit tests (C#, upstream + realtime core)
         shell: pwsh
@@ -232,7 +239,15 @@ jobs:
         shell: pwsh
         run: |
           Get-PSDrive -PSProvider FileSystem | Format-Table Name, @{n='FreeGB';e={[math]::Round($_.Free/1GB)}}
-          if (-not (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) { choco install nsis -y --no-progress | Select-Object -Last 3 }
+          $mk = "C:\Program Files (x86)\NSIS\makensis.exe"
+          # The community feed fails now and then: retry, then fall back to winget.
+          for ($i = 1; $i -le 3 -and -not (Test-Path $mk); $i++) {
+            choco install nsis -y --no-progress | Select-Object -Last 3
+            if (-not (Test-Path $mk)) { Write-Host "::warning::choco nsis attempt $i failed"; Start-Sleep (20 * $i) }
+          }
+          if (-not (Test-Path $mk)) { winget install --id NSIS.NSIS -e --silent --accept-source-agreements --accept-package-agreements | Select-Object -Last 3 }
+          if (-not (Test-Path $mk)) { throw "NSIS could not be installed" }
+          & $mk -VERSION
       - name: Convert OPUS-MT to CTranslate2 (for the offline package)
         shell: pwsh
         run: |
