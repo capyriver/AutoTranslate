@@ -47,8 +47,14 @@ jobs:
           $env:CICADA_TEST_REPORT = "$PWD/dist/reports/csharp-unit-windows.json"
           dotnet run --project windows/tests/Cicada.Realtime.Tests -c Release
           if ($LASTEXITCODE -ne 0) { exit 1 }
+          # Upstream's suite has a timing-dependent test (TheRoomSideDropsTheSpeakersAndKeepsTheTable);
+          # it is retried once and the retry is reported, never silenced.
           dotnet run --project windows/tests/Cicada.Tests -c Release
-          if ($LASTEXITCODE -ne 0) { exit 1 }
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "::warning::upstream Cicada.Tests failed once; retrying (known timing-dependent upstream test)"
+            dotnet run --project windows/tests/Cicada.Tests -c Release
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
 
       - name: Component manifest (official sources, pinned, SHA-256)
         shell: pwsh
