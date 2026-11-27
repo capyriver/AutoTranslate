@@ -190,7 +190,20 @@ static class SelfTest
                 var subs = new List<SubtitleEvent>();
                 var errors = new List<string>();
                 ctl.Subtitle += s => { lock (subs) subs.Add(s); };
-                ctl.EngineEvent += (d, e) => { if (e["type"]?.ToString() == "error") lock (errors) errors.Add($"{d}: {e["message"]}"); };
+                var okTr = new Dictionary<string, int> { ["out"] = 0, ["in"] = 0 };
+                var spokenEnd = new Dictionary<string, int> { ["out"] = 0, ["in"] = 0 };
+                var lastEvent = DateTime.UtcNow;
+                ctl.EngineEvent += (d, e) =>
+                {
+                    var t = e["type"]?.ToString();
+                    lock (errors)
+                    {
+                        lastEvent = DateTime.UtcNow;
+                        if (t == "error") errors.Add($"{d}: {e["message"]}");
+                        if (t == "translation" && e["ok"]?.GetValue<bool>() == true) okTr[d]++;
+                        if (t is "audio_end" or "speak_text") spokenEnd[d]++;
+                    }
+                };
                 var sw = Stopwatch.StartNew();
                 var ok = await ctl.Start();
                 var startMs = sw.ElapsedMilliseconds;
@@ -214,8 +227,13 @@ static class SelfTest
                 while (DateTime.UtcNow < deadline)
                 {
                     var outs = platform.Outputs_.ToList();
-                    if (outs.Any(o => o.Name == "mem:cable" && o.SpeechSeconds > 1) && outs.Any(o => o.Name != "mem:cable" && o.SpeechSeconds > 1)
-                        && ctl.IncomingAudio.Backlog == 0 && ctl.OutgoingAudio.Backlog == 0) break;
+                    bool complete;
+                    // Done only when every accepted translation in both directions has been spoken to the
+                    // end (audio_end), playback has drained, and the engine has been quiet for 3 s.
+                    lock (errors) complete = okTr["out"] > 0 && okTr["in"] > 0 && spokenEnd["out"] >= okTr["out"] && spokenEnd["in"] >= okTr["in"]
+                        && (DateTime.UtcNow - lastEvent).TotalSeconds > 3;
+                    if (complete && outs.Any(o => o.Name == "mem:cable" && o.SpeechSeconds > 1) && outs.Any(o => o.Name != "mem:cable" && o.SpeechSeconds > 1)
+                        && ctl.IncomingAudio.Backlog == 0 && ctl.OutgoingAudio.Backlog == 0 && !ctl.IncomingAudio.IsPlaying && !ctl.OutgoingAudio.IsPlaying) break;
                     await Task.Delay(500);
                 }
                 string Tr(string d) { lock (subs) return string.Join(" ", subs.Where(s => s.Direction == d && s.Kind == "translation" && s.Ok).Select(s => s.Text)); }

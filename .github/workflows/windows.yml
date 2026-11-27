@@ -106,6 +106,13 @@ jobs:
           if ($left) { $left | Format-Table Id, Path; throw "engine processes left after STOP" }
           if ($p.ExitCode -ne 0) { Get-Content "$env:LOCALAPPDATA\Cicada\logs\cicada.log" -Tail 120; exit 1 }
 
+      - name: Verify the synthesized speech says the translation (re-recognized, WER <= 0.4)
+        shell: pwsh
+        run: |
+          $py = "$env:LOCALAPPDATA\Cicada\runtime\python\python.exe"
+          & $py -X utf8 -m cicada_engine.verify --models "$env:LOCALAPPDATA\Cicada\models" --report dist/reports/selftest-windows.json --audio dist/reports/selftest-audio --out dist/reports/speech-verify-windows.json
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
       - name: Crash cleanup (kill Cicada.exe; the Job Object must end the engine)
         shell: pwsh
         run: |
