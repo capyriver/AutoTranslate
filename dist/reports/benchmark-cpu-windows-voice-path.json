@@ -1,0 +1,488 @@
+{
+ "generated": "2026-11-27 07:33:32",
+ "machine": {
+  "os": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "cpu": "x86_64",
+  "cpu_count": 4,
+  "ram_mb": 16087,
+  "cuda": false,
+  "gpu": null,
+  "vram_total_mb": null,
+  "driver": null,
+  "compute_capability": null,
+  "ct2_cuda_devices": 0
+ },
+ "device": "cpu",
+ "platform": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
+ "n": 20,
+ "e2e": {
+  "status": {
+   "state": "ready",
+   "plan": {
+    "asr": "whisper-small",
+    "asr_device": "cpu",
+    "mt": "opus-mt",
+    "llm": null,
+    "tts_device": "system",
+    "note": "No CUDA GPU: CPU models; translation by opus-mt; Windows voice"
+   },
+   "models": {
+    "asr": "whisper-small",
+    "asr_device": "cpu",
+    "mt": "opus-mt",
+    "mt_fallback": null,
+    "mt_routes": {},
+    "tts": "system",
+    "tts_device": null
+   },
+   "progress": [
+    {
+     "step": "plan",
+     "status": "done",
+     "detail": "{'asr': 'whisper-small', 'asr_device': 'cpu', 'mt': 'opus-mt', 'llm': None, 'tts_device': 'system', 'note': 'No CUDA GPU: CPU models; translation by opus-mt; Windows voice'}",
+     "t": 1795764814.6267924
+    },
+    {
+     "step": "asr",
+     "status": "loading",
+     "detail": "whisper-small on cpu",
+     "t": 1795764814.6284373
+    },
+    {
+     "step": "asr",
+     "status": "done",
+     "detail": "whisper-small (cpu, int8)",
+     "t": 1795764815.8518786
+    },
+    {
+     "step": "mt",
+     "status": "done",
+     "detail": "opus-mt (cpu)",
+     "t": 1795764816.1528533
+    },
+    {
+     "step": "tts",
+     "status": "skip",
+     "detail": "no CUDA GPU: the Windows voice speaks (neural cloning would lag far behind)",
+     "t": 1795764816.1528928
+    },
+    {
+     "step": "warmup",
+     "status": "asr",
+     "detail": "2146 ms",
+     "t": 1795764818.299068
+    },
+    {
+     "step": "warmup",
+     "status": "mt",
+     "detail": "64 ms -> Hey, what's up?",
+     "t": 1795764818.363353
+    }
+   ]
+  },
+  "clips": [
+   {
+    "dir": "out",
+    "id": "1799",
+    "seconds": 7.08,
+    "ref": "Помимо соревнований в среду, Карпендо принимал участие в двух индивидуальных соревнованиях на чемпионатах.",
+    "source": "Помимо соревнований в среду, Карпенда принимал участие в двух индивидуальных соревнованиях на чемпионатах.",
+    "translation": "In addition to the Wednesday competition, Carpenda competed in two individual championships.",
+    "latency_ms": [],
+    "text_latency_ms": [
+     3704
+    ],
+    "clauses": 1,
+    "errors": []
+   },
+   {
+    "dir": "out",
+    "id": "1697",
+    "seconds": 7.56,
+    "ref": "Он не смог принять препараты, необходимые для облегчения боли, так как они запрещены в Играх.",
+    "source": "Он не смог принять препараты необходимые для облегчения боли, так как они запрещены в играх.",
+    "translation": "He couldn't take the drugs he needed to relieve his pain, Because they're not allowed in games.",
+    "latency_ms": [],
+    "text_latency_ms": [
+     5765,
+     4202
+    ],
+    "clauses": 2,
+    "errors": []
+   },
+   {
+    "dir": "out",
+    "id": "1694",
+    "seconds": 9.0,
+    "ref": "Дети передаются под опеку по множеству разнообразных причин: от беспризорности до жестокого обращения и даже вымогательств.",
+    "source": "Дети передаются под опеку по множеству разнообразных причин, от беспризорности даже стоковое обращение и даже вымогательств.",
+    "translation": "Children are placed in care for a variety of reasons, I'm not even looking at the street, even through abuse and extortion.",
+    "latency_ms": [],
+    "text_latency_ms": [
+     8344,
+     4819
+    ],
+    "clauses": 2,
+    "errors": []
+   },
+   {
+    "dir": "out",
+    "id": "1762",
+    "seconds": 7.08,
+    "ref": "Переносчиками являются свиньи, от которых через комаров болезнь затем передаётся человеку.",
+    "source": "переносчиками являются свиньи, от которых через комаров болезнь затем передаётся человеку.",
+    "translation": "The vectors are pigs, which then transmit the disease through mosquitoes.",
+    "latency_ms": [],
+    "text_latency_ms": [
+     3359
+    ],
+    "clauses": 1,
+    "errors": []
+   },
+   {
+    "dir": "out",
+    "id": "1953",
+    "seconds": 5.46,
+    "ref": "В последствие он был перемещён в госпиталь Адденбрук в Кембридже.",
+    "source": "Последствии он был перемещен в госпиталь Аденбрук в Кембренже.",
+    "translation": "He was then transferred to Adenbrook Hospital in Kembreng.",
+    "latency_ms": [],
+    "text_latency_ms": [
+     3184
+    ],
+    "clauses": 1,
+    "errors": []
+   },
+   {
+    "dir": "out",
+    "id": "1897",
+    "seconds": 7.68,
+    "ref": "На севере регион ограничен Сахелем, а на юге и западе — Атлантическим океаном.",
+    "source": "на севере регион ограничен Сахелем.",
+    "translation": "In the north, the region is limited to Sahel.",
+    "latency_ms": [],
+    "text_latency_ms": [
+     4350
+    ],
+    "clauses": 1,
+    "errors": []
+   },
+   {
+    "dir": "out",
+    "id": "1750",
+    "seconds": 5.76,
+    "ref": "Находка также позволяет ознакомиться с эволюцией перьев у птиц.",
+    "source": "находка также позволяет ознакомиться с эволюцией",
+    "translation": "The discovery also provides an insight into evolution.",
+    "latency_ms": [],
+    "text_latency_ms": [
+     3800
+    ],
+    "clauses": 1,
+    "errors": []
+   },
+   {
+    "dir": "out",
+    "id": "1866",
+    "seconds": 8.16,
+    "ref": "Во-первых, большинство наездников носят сапоги для верховой езды с каблуком, имеющие гладкую и довольно тонкую подошву.",
+    "source": "Во -первых, большинство наездников носятся поги для верховоезды с каблуком, имеющей гладкую и довольно тонкую подушву.",
+    "translation": "First of all, most riders carry their poops for a heeled horse ride, With a smooth and rather thin cushion.",
+    "latency_ms": [],
+    "text_latency_ms": [
+     6069,
+     3398
+    ],
+    "clauses": 2,
+    "errors": []
+   },
+   {
+    "dir": "in",
+    "id": "1980",
+    "seconds": 7.92,
+    "ref": "Unfortunately, studying traffic flow is difficult because driver behavior cannot be predicted with one-hundred percent certainty.",
+    "source": "Unfortunately, studying traffic flow is difficult because driver behavior cannot be predicted with 100 % certainty.",
+    "translation": "К сожалению, изучение дорожного потока сложное, потому что поведение водителя невозможно предсказать с 100-процентной уверенностью.",
+    "latency_ms": [],
+    "text_latency_ms": [
+     3691
+    ],
+    "clauses": 1,
+    "errors": []
+   },
+   {
+    "dir": "in",
+    "id": "1914",
+    "seconds": 5.88,
+    "ref": "Twentieth century research has shown that there are two pools of genetic variation: hidden and expressed.",
+    "source": "20th century research has shown that there are two pools of genetic variation, hidden and expressed.",
+    "translation": "Исследования XX века показали, что существуют два пула генетических вариаций, скрытые и выраженные.",
+    "latency_ms": [],
+    "text_latency_ms": [
+     5755,
+     4424
+    ],
+    "clauses": 2,
+    "errors": []
+   },
+   {
+    "dir": "in",
+    "id": "1771",
+    "seconds": 8.94,
+    "ref": "Remember that even though music on the main stages may have finished, there may be sections of the festival that will keep playing music until late into the night.",
+    "source": "Remember that even though music on the main stages may have finished, there may be sections of the festival that will keep playing music until late into the night.",
+    "translation": "Помните, что, хотя музыка на основных этапах могла закончиться, На фестивале могут быть секции, которые будут продолжать играть музыку до поздней ночи.",
+    "latency_ms": [],
+    "text_latency_ms": [
+     8410,
+     4668
+    ],
+    "clauses": 2,
+    "errors": []
+   },
+   {
+    "dir": "in",
+    "id": "1669",
+    "seconds": 7.2,
+    "ref": "Police superintendent Chandra Shekhar Solanki said the accused appeared in court with covered faces.",
+    "source": "Police Superintendent Chandra Shekar Solanki said that accused appeared in court with covered faces.",
+    "translation": "Начальник полиции Чандра Шекар Соланки заявил, что обвиняемый предстал перед судом с покрытыми лицами.",
+    "latency_ms": [],
+    "text_latency_ms": [
+     4407
+    ],
+    "clauses": 1,
+    "errors": []
+   },
+   {
+    "dir": "in",
+    "id": "1949",
+    "seconds": 6.72,
+    "ref": "The term bug is used by entomologists in a formal sense for this group of insects.",
+    "source": "The term bug is used by entomologists in a formal sense for this group of insects.",
+    "translation": "Термин « жучок» используется энтомологами в формальном смысле для этой группы насекомых.",
+    "latency_ms": [],
+    "text_latency_ms": [
+     4836
+    ],
+    "clauses": 1,
+    "errors": []
+   },
+   {
+    "dir": "in",
+    "id": "1699",
+    "seconds": 7.92,
+    "ref": "Bishkek was described as sinking into a state of \"anarchy\" by one observer, as gangs of people roamed the streets and plundered stores of consumer goods.",
+    "source": "The beach kek was described as sinking into a state of anarchy by one observer as gangs of people roam the street and plunder stores of consumer goods.",
+    "translation": "Один наблюдатель назвал пляжную кекку анархией, когда банды людей бродили по улице и грабили магазины потребительских товаров.",
+    "latency_ms": [],
+    "text_latency_ms": [
+     5191
+    ],
+    "clauses": 1,
+    "errors": []
+   },
+   {
+    "dir": "in",
+    "id": "1860",
+    "seconds": 4.56,
+    "ref": "The governor's office said nineteen of the injured were police officers.",
+    "source": "the governor's office and 19 of the injured were police officers.",
+    "translation": "в кабинете губернатора и 19 раненых были сотрудниками полиции.",
+    "latency_ms": [],
+    "text_latency_ms": [
+     3774
+    ],
+    "clauses": 1,
+    "errors": []
+   },
+   {
+    "dir": "in",
+    "id": "1935",
+    "seconds": 8.54,
+    "ref": "However, that is not true. Although there is something written on the back of the document, it is not a treasure map.",
+    "source": "However, that is not true.",
+    "translation": "Однако это не так.",
+    "latency_ms": [],
+    "text_latency_ms": [
+     2998
+    ],
+    "clauses": 1,
+    "errors": []
+   }
+  ],
+  "engine_metrics": {
+   "asr_partial": {
+    "n": 47,
+    "median_ms": 2020.2,
+    "p95_ms": 2399.3,
+    "p99_ms": 3291.5,
+    "last_ms": 1916.7
+   },
+   "out.asr_partial": {
+    "n": 22,
+    "median_ms": 2061.1,
+    "p95_ms": 2376.3,
+    "p99_ms": 2477.4,
+    "last_ms": 2377.2
+   },
+   "asr": {
+    "n": 17,
+    "median_ms": 2226.4,
+    "p95_ms": 2707.2,
+    "p99_ms": 2738.3,
+    "last_ms": 1936.7
+   },
+   "out.asr": {
+    "n": 9,
+    "median_ms": 2275.6,
+    "p95_ms": 2641.5,
+    "p99_ms": 2725.2,
+    "last_ms": 2746.1
+   },
+   "asr_final_latency": {
+    "n": 16,
+    "median_ms": 3643.7,
+    "p95_ms": 4510.9,
+    "p99_ms": 4533.5,
+    "last_ms": 2634.7
+   },
+   "out.asr_final_latency": {
+    "n": 8,
+    "median_ms": 3375.6,
+    "p95_ms": 4378.1,
+    "p99_ms": 4507.0,
+    "last_ms": 3112.5
+   },
+   "mt": {
+    "n": 21,
+    "median_ms": 112.1,
+    "p95_ms": 297.1,
+    "p99_ms": 348.5,
+    "last_ms": 106.8
+   },
+   "out.mt": {
+    "n": 11,
+    "median_ms": 92.4,
+    "p95_ms": 129.9,
+    "p99_ms": 139.9,
+    "last_ms": 47.9
+   },
+   "e2e_text": {
+    "n": 21,
+    "median_ms": 4407.1,
+    "p95_ms": 8343.5,
+    "p99_ms": 8396.3,
+    "last_ms": 2997.8
+   },
+   "out.e2e_text": {
+    "n": 11,
+    "median_ms": 4202.3,
+    "p95_ms": 7206.4,
+    "p99_ms": 8116.1,
+    "last_ms": 3397.6
+   },
+   "tts_first": {
+    "n": 21,
+    "median_ms": 0.0,
+    "p95_ms": 0.0,
+    "p99_ms": 0.0,
+    "last_ms": 0.0
+   },
+   "out.tts_first": {
+    "n": 11,
+    "median_ms": 0.0,
+    "p95_ms": 0.0,
+    "p99_ms": 0.0,
+    "last_ms": 0.0
+   },
+   "tts": {
+    "n": 19,
+    "median_ms": 0.0,
+    "p95_ms": 0.0,
+    "p99_ms": 0.0,
+    "last_ms": 0.0
+   },
+   "out.tts": {
+    "n": 11,
+    "median_ms": 0.0,
+    "p95_ms": 0.0,
+    "p99_ms": 0.0,
+    "last_ms": 0.0
+   },
+   "in.asr_partial": {
+    "n": 25,
+    "median_ms": 1970.6,
+    "p95_ms": 2401.3,
+    "p99_ms": 3589.5,
+    "last_ms": 1916.7
+   },
+   "in.asr": {
+    "n": 8,
+    "median_ms": 2219.4,
+    "p95_ms": 2602.8,
+    "p99_ms": 2678.5,
+    "last_ms": 1936.7
+   },
+   "in.asr_final_latency": {
+    "n": 8,
+    "median_ms": 3790.4,
+    "p95_ms": 4370.4,
+    "p99_ms": 4475.3,
+    "last_ms": 2634.7
+   },
+   "in.mt": {
+    "n": 10,
+    "median_ms": 192.8,
+    "p95_ms": 332.5,
+    "p99_ms": 355.6,
+    "last_ms": 106.8
+   },
+   "in.e2e_text": {
+    "n": 10,
+    "median_ms": 4545.9,
+    "p95_ms": 7214.8,
+    "p99_ms": 8170.6,
+    "last_ms": 2997.8
+   },
+   "in.tts_first": {
+    "n": 10,
+    "median_ms": 0.0,
+    "p95_ms": 0.0,
+    "p99_ms": 0.0,
+    "last_ms": 0.0
+   },
+   "in.tts": {
+    "n": 8,
+    "median_ms": 0.0,
+    "p95_ms": 0.0,
+    "p99_ms": 0.0,
+    "last_ms": 0.0
+   }
+  },
+  "counters": {},
+  "first_audio_per_utterance_ms": {
+   "n": 0,
+   "mean": null,
+   "median": null,
+   "p95": null,
+   "p99": null
+  },
+  "first_audio_per_clause_ms": {
+   "n": 0,
+   "mean": null,
+   "median": null,
+   "p95": null,
+   "p99": null
+  },
+  "translation_text_per_clause_ms": {
+   "n": 21,
+   "mean": 4721.3333,
+   "median": 4407.0,
+   "p95": 8344.0,
+   "p99": 8396.8
+  }
+ },
+ "recommended_mode": "ultra_fast"
+}

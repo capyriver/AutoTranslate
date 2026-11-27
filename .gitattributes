@@ -1,0 +1,6 @@
+# Fixtures are compared byte for byte (\n line ends) on every platform, Windows checkouts too.
+Tests/fixtures/** -text
+*.wav binary
+*.ttf binary
+*.ico binary
+*.onnx binary

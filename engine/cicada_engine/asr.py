@@ -19,6 +19,7 @@ class AsrResult:
     no_speech_prob: float
     seconds: float                         # compute time
     segments: list[dict] = field(default_factory=list)
+    covered: int = 0                       # samples of audio this decode saw
 
 
 class WhisperAsr:

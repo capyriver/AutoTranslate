@@ -7,6 +7,7 @@ worker threads, the server bridges them onto the websocket.
 from __future__ import annotations
 
 import difflib
+from concurrent.futures import Future
 import threading
 import time
 from dataclasses import dataclass, field
@@ -107,6 +108,8 @@ class DirectionPipeline:
         self.utt_start = 0                    # absolute sample index of utt[0]
         self.in_speech = False
         self.last_partial_at = 0
+        self.last_partial: tuple | None = None   # (utt_id, covered samples, AsrResult) of the latest partial
+        self.partial_cost = 0.0                  # measured seconds per partial decode (EMA)
         self.seg = 0
         self.utt_id = 0
         self.history = ""                     # recent committed source text (ASR prompt)
@@ -164,7 +167,8 @@ class DirectionPipeline:
             del start_n
 
     def _step(self) -> float:
-        step = self.mode.partial_step
+        # Never ask for partials faster than the recognizer delivers them (CPU, busy GPU).
+        step = max(self.mode.partial_step, 1.2 * self.partial_cost)
         # Behind on playback: decode less often, so the GPU catches up (nothing is dropped).
         if self.playback_backlog > 3.0:
             step *= 2.5
@@ -230,6 +234,8 @@ class DirectionPipeline:
         def job():
             r = self.asr.transcribe(buf, self.src, prompt=prompt, beam_size=1)
             self.metrics.add("asr_partial", r.seconds, self.name)
+            self.partial_cost = r.seconds if self.partial_cost == 0 else 0.7 * self.partial_cost + 0.3 * r.seconds
+            r.covered = len(buf)
             return r
 
         fut = self.sched.submit("asr", job, P_ASR_PARTIAL, key=f"{self.name}-partial", tag=self.name)
@@ -240,6 +246,8 @@ class DirectionPipeline:
             return
         r = fut.result()
         with self.lock:
+            if utt_id == self.utt_id:
+                self.last_partial = (utt_id, start, r)
             if agree is not self.agree or utt_id != self.utt_id or not self.in_speech:
                 return  # the utterance already ended; the final decode supersedes this
             agree.update(r.words)
@@ -255,6 +263,18 @@ class DirectionPipeline:
         utt_id = self.utt_id
         prompt = self._prompt()
         speech_end_wall = self._wall(start + len(buf))
+
+        # Fast finalize: the latest partial already heard the utterance up to its last word (the
+        # VAD hangover after it is silence), so decoding it all again would only add latency.
+        lp = self.last_partial
+        if (self.mode.name != "max_quality" and lp is not None and lp[0] == utt_id and lp[1] == start
+                and getattr(lp[2], "covered", 0) >= len(buf) - int(0.12 * RATE) and lp[2].words
+                and lp[2].words[-1].end <= getattr(lp[2], "covered", 0) / RATE - 0.15):
+            self.metrics.count(f"{self.name}.fast_finalize")
+            done: Future = Future()
+            done.set_result(lp[2])
+            self._final_done(done, agree, buf, start, utt_id, speech_end_wall)
+            return
 
         def job():
             r = self.asr.transcribe(buf, self.src, prompt=prompt, beam_size=self.mode.beam_final)
