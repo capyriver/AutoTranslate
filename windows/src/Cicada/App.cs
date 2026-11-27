@@ -273,8 +273,13 @@ static class SelfTest
                 sw.Restart();
                 await ctl.Stop();
                 row["stop_ms"] = sw.ElapsedMilliseconds;
-                bool gone = enginePid is null || !Process.GetProcesses().Any(p => p.Id == enginePid);
+                // Windows needs a moment to tear an exited process down; give it up to 10 s and record how long.
+                var waitGone = Stopwatch.StartNew();
+                bool Alive() => (enginePid is not null && Process.GetProcesses().Any(p => p.Id == enginePid)) || guard.Members().Length > 0;
+                while (Alive() && waitGone.ElapsedMilliseconds < 10_000) await Task.Delay(100);
+                bool gone = !Alive();
                 row["engine_process_gone"] = gone;
+                row["engine_gone_after_ms"] = waitGone.ElapsedMilliseconds;
                 row["job_members_after_stop"] = new JsonArray(guard.Members().Select(p => (JsonNode)p).ToArray());
                 row["ok"] = spoken && gone && ctl.State == TranslatorState.Idle;
                 Console.WriteLine($"round {round}: start {startMs} ms, out \"{Tr("out")}\", in \"{Tr("in")}\", spoken={spoken}, engine gone={gone}");
