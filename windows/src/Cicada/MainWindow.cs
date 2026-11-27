@@ -28,8 +28,12 @@ sealed class MainWindow : Window
     {
         this.svc = svc;
         Title = "Cicada";
-        Width = 1280; Height = 820; MinWidth = 960; MinHeight = 640;
-        WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        // Fit the screen it opens on: 1280x820 preferred, never larger than 94 % of the work area.
+        var work = SystemParameters.WorkArea;
+        Width = Math.Min(1280, work.Width * 0.94); Height = Math.Min(820, work.Height * 0.94);
+        MinWidth = Math.Min(860, work.Width); MinHeight = Math.Min(600, work.Height);
+        WindowStartupLocation = WindowStartupLocation.Manual;
+        Left = work.Left + (work.Width - Width) / 2; Top = work.Top + (work.Height - Height) / 2;
         FontFamily = Theme.Sans;
         UseLayoutRounding = true;
         TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
@@ -276,16 +280,11 @@ sealed class DashboardPage : Grid, IDisposable
         Children.Add(banner);
 
         // Center: orb + button + steps | pipelines
+        // Responsive: wide windows put the orb between the two pipelines; narrow ones put it on top
+        // with both pipelines side by side underneath.
         var mid = new Grid();
-        mid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        mid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(380) });
-        mid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         outgoing = new PipelinePanel("out", S.T("panel.outgoing"));
         incoming = new PipelinePanel("in", S.T("panel.incoming"));
-        mid.Children.Add(outgoing);
-        Grid.SetColumn(incoming, 2);
-        mid.Children.Add(incoming);
-
         button = new Btn(S.T("btn.start"), "primary", "play", 56) { MinWidth = 280, HorizontalAlignment = HorizontalAlignment.Center };
         button.Click += Toggle;
         System.Windows.Automation.AutomationProperties.SetName(button, "Start or stop translation");
@@ -298,8 +297,40 @@ sealed class DashboardPage : Grid, IDisposable
         orbLabel.Margin = new Thickness(0, -6, 0, 18);
         center.HorizontalAlignment = HorizontalAlignment.Center;
         center.VerticalAlignment = VerticalAlignment.Center;
-        Grid.SetColumn(center, 1);
+        mid.Children.Add(outgoing);
+        mid.Children.Add(incoming);
         mid.Children.Add(center);
+        bool? wide = null;
+        void Layout(double width)
+        {
+            bool w = width >= 1080;
+            if (wide == w) return;
+            wide = w;
+            mid.ColumnDefinitions.Clear(); mid.RowDefinitions.Clear();
+            if (w)
+            {
+                mid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                mid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(380) });
+                mid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                Place(outgoing, 0, 0); Place(center, 0, 1); Place(incoming, 0, 2);
+                SetColumnSpan(center, 1);
+                orb.Width = orb.Height = 300;
+                outgoing.Margin = new Thickness(0, 10, 0, 10); incoming.Margin = new Thickness(0, 10, 0, 10);
+            }
+            else
+            {
+                mid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                mid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+                mid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                mid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                Place(center, 0, 0); SetColumnSpan(center, 2);
+                Place(outgoing, 1, 0); Place(incoming, 1, 1);
+                orb.Width = orb.Height = 210;
+                outgoing.Margin = new Thickness(0, 10, 7, 0); incoming.Margin = new Thickness(7, 10, 0, 0);
+            }
+        }
+        static void Place(UIElement e, int row, int col) { SetRow(e, row); SetColumn(e, col); }
+        SizeChanged += (_, e) => Layout(e.NewSize.Width);
         SetRow(mid, 2);
         Children.Add(mid);
 

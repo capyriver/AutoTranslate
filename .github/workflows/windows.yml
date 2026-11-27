@@ -152,6 +152,23 @@ jobs:
             $p.CloseMainWindow() | Out-Null
             if (-not $p.WaitForExit(20000)) { throw "app did not close" }
           }
+          # Every page (Ctrl+1..7) must render: dark, Russian.
+          $s | Add-Member -Force UiLanguage "ru"; $s | ConvertTo-Json | Set-Content $cfg
+          $p = Start-Process $exe -PassThru; Start-Sleep 12
+          $sh = New-Object -ComObject WScript.Shell
+          $pages = "dashboard","voice","devices","models","performance","settings","diagnostics"
+          for ($i = 0; $i -lt $pages.Count; $i++) {
+            $null = $sh.AppActivate($p.Id); Start-Sleep -Milliseconds 400
+            $sh.SendKeys("^$($i + 1)"); Start-Sleep 2
+            $p.Refresh(); if ($p.HasExited) { Get-Content "$env:LOCALAPPDATA\Cicada\logs\cicada.log" -Tail 60; throw "app exited on page $($pages[$i])" }
+            Shot "page-$($i + 1)-$($pages[$i])"
+          }
+          $p.CloseMainWindow() | Out-Null; if (-not $p.WaitForExit(20000)) { throw "app did not close" }
+          # First-launch setup wizard.
+          $s | Add-Member -Force SetupCompleted $false; $s | ConvertTo-Json | Set-Content $cfg
+          $p = Start-Process $exe -PassThru; Start-Sleep 14; Shot "setup-wizard"
+          Stop-Process -Id $p.Id; Start-Sleep 2
+          $s | Add-Member -Force SetupCompleted $true
           $s | Add-Member -Force Theme "light"; $s | Add-Member -Force UiLanguage "en"; $s | ConvertTo-Json | Set-Content $cfg
           $p = Start-Process $exe -PassThru; Start-Sleep 12; Shot "dashboard-light"; $p.CloseMainWindow() | Out-Null; $p.WaitForExit(20000) | Out-Null
           Start-Sleep 2
