@@ -61,14 +61,20 @@ sealed class Services
     }
 
     /// The engine's Python source is inside Cicada.exe; extracted on first run of each version.
-    public void EnsureEngineFiles()
+    public void EnsureEngineFiles() => ExtractEngine(Paths);
+
+    /// Extracts the engine source embedded in Cicada.exe (GUI, --provision and --selftest all use it).
+    public static bool ExtractEngine(AppPaths paths)
     {
         try
         {
+            var version = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0.0.0";
             using var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("engine.zip");
-            if (s is not null && Provisioner.ExtractEngine(s, Version + "-" + EngineStamp(), Paths.Engine)) Log.Write("engine: extracted " + Paths.Engine);
+            if (s is null) { Log.Write("engine: no embedded engine.zip in this build"); return false; }
+            if (Provisioner.ExtractEngine(s, version + "-" + EngineStamp(), paths.Engine)) Log.Write("engine: extracted " + paths.Engine);
+            return true;
         }
-        catch (Exception e) { Log.Write("engine extract: " + e.Message); }
+        catch (Exception e) { Log.Write("engine extract: " + e.Message); return false; }
     }
 
     static string EngineStamp()
@@ -290,6 +296,7 @@ static class Provision
             if (code != 0) throw new InvalidOperationException($"pip exited {code}");
             var post = new Manifest { PostInstall = manifest.PostInstall.Where(a => groups is null || groups.Contains("mt-src") || !string.Join(" ", a).Contains("mt-src")).ToList() };
             var (pc, po) = await prov.RunPostInstall(post, default);
+            report["engine_extracted"] = Services.ExtractEngine(paths);
             if (pc != 0) throw new InvalidOperationException("post-install: " + po);
             var chk = prov.Check(PerformanceMode.UltraFast);
             report["ready_ultra_fast"] = chk.Ready;
