@@ -15,6 +15,7 @@ huggingface.co (models, pinned commit), github.com/ggml-org/llama.cpp (llama-ser
 from __future__ import annotations
 
 import argparse
+import re
 import hashlib
 import json
 import os
@@ -102,6 +103,14 @@ def wheel_components() -> tuple[list[dict], list[str]]:
         names.append(f"{name}=={version}")
         comps.append({"Id": cid("wheels", fname), "Kind": "wheel", "Url": url.split("#")[0], "Sha256": sha, "Size": head_size(url.split("#")[0]),
                       "Dest": f"runtime/wheels/{fname}", "Group": "core", "License": item["metadata"].get("license_expression") or ""})
+    # Indexes that don't publish a sha256 (or publish another algorithm): download once and hash.
+    cache = os.path.join(HERE, ".cache", "wheels")
+    for c in comps:
+        if not re.fullmatch(r"[0-9a-f]{64}", c["Sha256"] or ""):
+            p = os.path.join(cache, c["Id"].split("/")[-1])
+            fetch(c["Url"], p)
+            c["Sha256"], c["Size"] = sha256_file(p), os.path.getsize(p)
+            print(f"hashed locally: {c['Id']}")
     return comps, [n for n in names if not n.lower().startswith("pip==")]
 
 

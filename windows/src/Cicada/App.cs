@@ -281,7 +281,8 @@ static class Provision
         {
             foreach (var c in comps)
             {
-                await prov.Install(c, offline, http, null, default);
+                try { await prov.Install(c, offline, http, null, default); }
+                catch (Exception e) { report["failed_component"] = c.Id; report["failed_url"] = c.Url; throw new InvalidOperationException($"{c.Id}: {e.Message}", e); }
                 Console.WriteLine($"[{++done}/{comps.Count}] {c.Id} ok");
             }
             var (code, output) = await prov.InstallWheels(Path.Combine(paths.Runtime, "wheels"), manifest.PipRequirements, default);

@@ -169,7 +169,7 @@ public sealed class Provisioner(AppPaths paths, Action<string>? log = null)
         if (!string.Equals(sum, c.Sha256, StringComparison.OrdinalIgnoreCase))
         {
             if (file.StartsWith(paths.Downloads)) File.Delete(file);
-            throw new InvalidDataException($"{c.Id}: checksum mismatch (expected {c.Sha256[..12]}…, got {sum[..12]}…)");
+            throw new InvalidDataException($"{c.Id}: checksum mismatch (expected '{c.Sha256}', got '{sum}', {new FileInfo(file).Length} bytes)");
         }
         var dest = Path.Combine(paths.Root, c.Dest);
         switch (c.Kind)
