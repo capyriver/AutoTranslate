@@ -124,13 +124,14 @@ static class Program
         using var guard = CreateGuard();
         var services = new Services(paths, guard);
         var app = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose };
+        app.DispatcherUnhandledException += (_, e) => { Log.Write("ui exception: " + e.Exception); e.Handled = true; };
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Write("fatal: " + e.ExceptionObject);
+        TaskScheduler.UnobservedTaskException += (_, e) => { Log.Write("task: " + e.Exception.Message); e.SetObserved(); };
+
         Theme.Apply(services.Config.Theme != "light");
         Theme.InstallScrollBarStyle();
         Theme.ReducedMotion = services.Config.ReducedMotion || !SystemParameters.ClientAreaAnimation;
         Cicada.Realtime.Strings.Language = services.Config.UiLanguage;
-        app.DispatcherUnhandledException += (_, e) => { Log.Write("ui exception: " + e.Exception); e.Handled = true; };
-        AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Write("fatal: " + e.ExceptionObject);
-        TaskScheduler.UnobservedTaskException += (_, e) => { Log.Write("task: " + e.Exception.Message); e.SetObserved(); };
 
         app.Exit += (_, _) => Shutdown(services);
         // First run (or an incomplete install): the CPU/GPU choice and the download come before the app.
