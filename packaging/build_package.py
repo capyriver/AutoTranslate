@@ -131,21 +131,36 @@ def hf_components() -> list[dict]:
 
 
 def llama_components(cache: str) -> list[dict]:
-    req = urllib.request.Request("https://api.github.com/repos/ggml-org/llama.cpp/releases/latest",
-                                 headers={"User-Agent": "cicada-build", "Accept": "application/vnd.github+json",
-                                          **({"Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}"} if os.environ.get("GITHUB_TOKEN") else {})})
-    rel = json.load(urllib.request.urlopen(req, timeout=60))
-    comps = []
-    for a in rel["assets"]:
-        if not any(a["name"].endswith(s) for s in LLAMA_ASSETS):
-            continue
-        p = os.path.join(cache, a["name"])
-        fetch(a["browser_download_url"], p)
-        comps.append({"Id": cid("llama", a["name"]), "Kind": "zip", "Url": a["browser_download_url"], "Sha256": sha256_file(p),
-                      "Size": os.path.getsize(p), "Dest": "models/bin", "Group": "llama", "License": LICENSES["llama"], "_local": p})
-    if len(comps) != 2:
-        raise SystemExit(f"llama.cpp release {rel.get('tag_name')} lacks the CUDA 12.4 Windows assets")
-    return comps
+    """Newest llama.cpp release that has a Windows x64 CUDA 12.x build and its cudart package."""
+    import re
+    hdr = {"User-Agent": "cicada-build", "Accept": "application/vnd.github+json",
+           **({"Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}"} if os.environ.get("GITHUB_TOKEN") else {})}
+    req = urllib.request.Request("https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=20", headers=hdr)
+    releases = json.load(urllib.request.urlopen(req, timeout=60))
+    build_re = re.compile(r"^llama-.*-bin-win-cuda-?(12\.\d+)-x64\.zip$")
+    for rel in releases:
+        names = {x["name"]: x for x in rel.get("assets", [])}
+        builds = {build_re.match(n).group(1): n for n in names if build_re.match(n)}
+        for cu in sorted(builds, key=lambda v: (v != "12.4", v)):        # prefer 12.4 (driver >= 528)
+            cudart = next((n for n in names if n.startswith("cudart") and re.search(rf"win-cuda-?{re.escape(cu)}-x64\.zip$", n)), None)
+            if not cudart:
+                continue
+            comps = []
+            for n in (builds[cu], cudart):
+                a_ = names[n]
+                p = os.path.join(cache, n)
+                fetch(a_["browser_download_url"], p)
+                digest = (a_.get("digest") or "").removeprefix("sha256:")
+                sha = sha256_file(p)
+                if digest and digest != sha:
+                    raise SystemExit(f"{n}: download does not match GitHub's published digest")
+                comps.append({"Id": cid("llama", n), "Kind": "zip", "Url": a_["browser_download_url"], "Sha256": sha,
+                              "Size": os.path.getsize(p), "Dest": "models/bin", "Group": "llama", "License": LICENSES["llama"], "_local": p})
+            print(f"llama.cpp {rel['tag_name']}: {builds[cu]} + {cudart}")
+            return comps
+    for rel in releases[:3]:
+        print(rel.get("tag_name"), [x["name"] for x in rel.get("assets", [])][:40])
+    raise SystemExit("no llama.cpp release with Windows CUDA 12 assets in the last 20 releases")
 
 
 POST_INSTALL_ONLINE = [
