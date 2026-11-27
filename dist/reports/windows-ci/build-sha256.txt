@@ -1,0 +1,2 @@
+cb169d71714f7cb76454fe928f137bd0792678a99da8a1444cfdf26f489dc6cc *dist/out/Cicada.exe
+c7e15241f3de3b089086001aabc992e27abc1cfa3ba3f5b5eeeeb80f6850dfcd *dist/out/Cicada-Setup-x64.exe

@@ -1,0 +1,41 @@
+{
+ "ok": true,
+ "checks": [
+  {
+   "round": 0,
+   "direction": "outgoing",
+   "expected": "After that, he was moved to Adenbrook Hospital in Kembreng.",
+   "heard": "After that, he was moved to Adambrook Hospital in Canberra.",
+   "wer": 0.2,
+   "ok": true,
+   "asr": "whisper-small"
+  },
+  {
+   "round": 0,
+   "direction": "incoming",
+   "expected": "Термин « жучок» используется энтомологами в формальном смысле для этой группы насекомых.",
+   "heard": "Термин жучок используется энтомологами в формальном смысле для этой группы насекомых.",
+   "wer": 0.0,
+   "ok": true,
+   "asr": "whisper-small"
+  },
+  {
+   "round": 1,
+   "direction": "outgoing",
+   "expected": "After that, he was moved to Adenbrook Hospital in Kembreng.",
+   "heard": "After that, he was moved to Adenbrook Hospital in Canberra.",
+   "wer": 0.1,
+   "ok": true,
+   "asr": "whisper-small"
+  },
+  {
+   "round": 1,
+   "direction": "incoming",
+   "expected": "Термин « жучок» используется энтомологами в формальном смысле для этой группы насекомых.",
+   "heard": "Термин жучок используется энтомологами в формальном смысле для этой группы насекомых.",
+   "wer": 0.0,
+   "ok": true,
+   "asr": "whisper-small"
+  }
+ ]
+}

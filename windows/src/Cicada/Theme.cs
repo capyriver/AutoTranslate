@@ -46,6 +46,36 @@ static class Theme
         Changed?.Invoke();
     }
 
+    /// Thin rounded dark scrollbars everywhere (the default Windows ones are light grey blocks).
+    public static void InstallScrollBarStyle()
+    {
+        var thumbBorder = new FrameworkElementFactory(typeof(System.Windows.Controls.Border));
+        thumbBorder.SetValue(System.Windows.Controls.Border.CornerRadiusProperty, new CornerRadius(3));
+        thumbBorder.SetResourceReference(System.Windows.Controls.Border.BackgroundProperty, "BorderStrong");
+        thumbBorder.SetValue(FrameworkElement.MarginProperty, new Thickness(2, 0, 2, 0));
+        var thumbStyle = new Style(typeof(System.Windows.Controls.Primitives.Thumb));
+        thumbStyle.Setters.Add(new Setter(System.Windows.Controls.Control.TemplateProperty, new System.Windows.Controls.ControlTemplate(typeof(System.Windows.Controls.Primitives.Thumb)) { VisualTree = thumbBorder }));
+
+        var track = new FrameworkElementFactory(typeof(System.Windows.Controls.Primitives.Track), "PART_Track");
+        track.SetValue(System.Windows.Controls.Primitives.Track.IsDirectionReversedProperty, true);
+        track.SetValue(System.Windows.Controls.Primitives.Track.ValueProperty, new TemplateBindingExtension(System.Windows.Controls.Primitives.RangeBase.ValueProperty));
+        track.SetValue(System.Windows.Controls.Primitives.Track.MinimumProperty, new TemplateBindingExtension(System.Windows.Controls.Primitives.RangeBase.MinimumProperty));
+        track.SetValue(System.Windows.Controls.Primitives.Track.MaximumProperty, new TemplateBindingExtension(System.Windows.Controls.Primitives.RangeBase.MaximumProperty));
+        track.SetValue(System.Windows.Controls.Primitives.Track.ViewportSizeProperty, new TemplateBindingExtension(System.Windows.Controls.Primitives.ScrollBar.ViewportSizeProperty));
+        var thumb = new FrameworkElementFactory(typeof(System.Windows.Controls.Primitives.Thumb));
+        thumb.SetValue(FrameworkElement.StyleProperty, thumbStyle);
+        thumb.SetValue(FrameworkElement.MinHeightProperty, 24.0);
+        track.AppendChild(thumb);
+        var root = new FrameworkElementFactory(typeof(System.Windows.Controls.Grid));
+        root.SetValue(System.Windows.Controls.Panel.BackgroundProperty, Brushes.Transparent);
+        root.AppendChild(track);
+        var bar = new Style(typeof(System.Windows.Controls.Primitives.ScrollBar));
+        bar.Setters.Add(new Setter(FrameworkElement.WidthProperty, 8.0));
+        bar.Setters.Add(new Setter(FrameworkElement.MinWidthProperty, 8.0));
+        bar.Setters.Add(new Setter(System.Windows.Controls.Control.TemplateProperty, new System.Windows.Controls.ControlTemplate(typeof(System.Windows.Controls.Primitives.ScrollBar)) { VisualTree = root }));
+        Application.Current.Resources[typeof(System.Windows.Controls.Primitives.ScrollBar)] = bar;
+    }
+
     public static Color C(string key) => (Color)Application.Current.Resources[key + "Color"];
     public static Brush B(string key) => (Brush)Application.Current.Resources[key];
 

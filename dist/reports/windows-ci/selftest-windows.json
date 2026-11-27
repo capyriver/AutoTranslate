@@ -1,0 +1,761 @@
+{
+  "version": "1.10.1.0",
+  "os": "Microsoft Windows NT 10.0.26100.0",
+  "started": "2026-11-27T17:45:32.5952534Z",
+  "rounds": [
+    {
+      "round": 0,
+      "started": true,
+      "start_ms": 86234,
+      "error": null,
+      "steps": [
+        {
+          "step": "step.hardware",
+          "status": "Done",
+          "ms": 1,
+          "detail": "1 inputs, 2 outputs"
+        },
+        {
+          "step": "step.models",
+          "status": "Done",
+          "ms": 29,
+          "detail": "verified"
+        },
+        {
+          "step": "step.runtime",
+          "status": "Done",
+          "ms": 4409,
+          "detail": "pid 4860"
+        },
+        {
+          "step": "step.load",
+          "status": "Done",
+          "ms": 81361,
+          "detail": "whisper-small \u00B7 opus-mt \u00B7 qwen3-tts-0.6b"
+        },
+        {
+          "step": "step.cuda",
+          "status": "Warning",
+          "ms": 8,
+          "detail": "CUDA not available: CPU inference"
+        },
+        {
+          "step": "step.audio",
+          "status": "Done",
+          "ms": 3,
+          "detail": "24 kHz render, 16 kHz capture, 10 ms packets"
+        },
+        {
+          "step": "step.vmic",
+          "status": "Done",
+          "ms": 3,
+          "detail": "CABLE Input (test)"
+        },
+        {
+          "step": "step.warmup",
+          "status": "Done",
+          "ms": 8,
+          "detail": "asr 12211 ms, mt 139 ms -\u003E Hey, what\u0027s up?, tts 13659 ms"
+        },
+        {
+          "step": "step.devices",
+          "status": "Done",
+          "ms": 1,
+          "detail": "mic.wav \u2192 CABLE Input (test) \u00B7 remote.wav \u2192 mem:headphones"
+        },
+        {
+          "step": "step.pipelines",
+          "status": "Done",
+          "ms": 386,
+          "detail": "ru\u2192en \u00B7 en\u2192ru \u00B7 AEC"
+        },
+        {
+          "step": "step.active",
+          "status": "Done",
+          "ms": 0,
+          "detail": "ultra_fast"
+        }
+      ],
+      "engine_status": {
+        "state": "ready",
+        "mode": "ultra_fast",
+        "plan": {
+          "asr": "whisper-small",
+          "asr_device": "cpu",
+          "mt": "opus-mt",
+          "llm": null,
+          "tts_device": "cpu",
+          "note": "No CUDA GPU: CPU models; translation by opus-mt; neural TTS on CPU (slow)"
+        },
+        "progress": [
+          {
+            "step": "plan",
+            "status": "done",
+            "detail": "{\u0027asr\u0027: \u0027whisper-small\u0027, \u0027asr_device\u0027: \u0027cpu\u0027, \u0027mt\u0027: \u0027opus-mt\u0027, \u0027llm\u0027: None, \u0027tts_device\u0027: \u0027cpu\u0027, \u0027note\u0027: \u0027No CUDA GPU: CPU models; translation by opus-mt; neural TTS on CPU (slow)\u0027}",
+            "t": 1795801537.942736
+          },
+          {
+            "step": "asr",
+            "status": "loading",
+            "detail": "whisper-small on cpu",
+            "t": 1795801537.9447699
+          },
+          {
+            "step": "asr",
+            "status": "done",
+            "detail": "whisper-small (cpu, int8)",
+            "t": 1795801566.5919635
+          },
+          {
+            "step": "mt",
+            "status": "done",
+            "detail": "opus-mt (cpu)",
+            "t": 1795801567.0921876
+          },
+          {
+            "step": "tts",
+            "status": "loading",
+            "detail": "Qwen3-TTS on cpu",
+            "t": 1795801567.0921876
+          },
+          {
+            "step": "tts",
+            "status": "done",
+            "detail": "Qwen3-TTS (cpu)",
+            "t": 1795801592.307596
+          },
+          {
+            "step": "warmup",
+            "status": "asr",
+            "detail": "12211 ms",
+            "t": 1795801604.5223162
+          },
+          {
+            "step": "warmup",
+            "status": "mt",
+            "detail": "139 ms -\u003E Hey, what\u0027s up?",
+            "t": 1795801604.6621544
+          },
+          {
+            "step": "warmup",
+            "status": "tts",
+            "detail": "13659 ms",
+            "t": 1795801618.3218563
+          }
+        ],
+        "errors": [],
+        "hardware": {
+          "os": "Windows-2025Server-10.0.26100-SP0",
+          "python": "3.12.10",
+          "cpu": "Intel64 Family 6 Model 207 Stepping 2, GenuineIntel",
+          "cpu_count": 2,
+          "ram_mb": 8186,
+          "cuda": false,
+          "gpu": null,
+          "vram_total_mb": null,
+          "driver": null,
+          "compute_capability": null,
+          "ct2_cuda_devices": 0
+        },
+        "models": {
+          "asr": "whisper-small",
+          "asr_device": "cpu",
+          "mt": "opus-mt",
+          "mt_fallback": null,
+          "mt_routes": {},
+          "tts": "qwen3-tts-0.6b",
+          "tts_device": "cpu"
+        }
+      },
+      "job_members": [
+        4860,
+        4320
+      ],
+      "outgoing": {
+        "source": "\u041F\u043E\u0441\u043B\u0435, \u043E\u043D \u0431\u044B\u043B \u043F\u0435\u0440\u0435\u043C\u0435\u0449\u0435\u043D \u0432 \u0433\u043E\u0441\u043F\u0438\u0442\u0430\u043B\u044C \u0410\u0434\u0435\u043D\u0431\u0440\u0443\u043A \u0432 \u041A\u0435\u043C\u0431\u0440\u0435\u043D\u0436\u0435.",
+        "translation": "After that, he was moved to Adenbrook Hospital in Kembreng.",
+        "speech_s": 5.4
+      },
+      "incoming": {
+        "source": "The term bug is used by entomologists in a formal sense for this group of insects.",
+        "translation": "\u0422\u0435\u0440\u043C\u0438\u043D \u00AB \u0436\u0443\u0447\u043E\u043A\u00BB \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0435\u0442\u0441\u044F \u044D\u043D\u0442\u043E\u043C\u043E\u043B\u043E\u0433\u0430\u043C\u0438 \u0432 \u0444\u043E\u0440\u043C\u0430\u043B\u044C\u043D\u043E\u043C \u0441\u043C\u044B\u0441\u043B\u0435 \u0434\u043B\u044F \u044D\u0442\u043E\u0439 \u0433\u0440\u0443\u043F\u043F\u044B \u043D\u0430\u0441\u0435\u043A\u043E\u043C\u044B\u0445.",
+        "speech_s": 6.8
+      },
+      "metrics": {
+        "asr_partial": {
+          "n": 3,
+          "median_ms": 6205.4,
+          "p95_ms": 6886.7,
+          "p99_ms": 6947.3,
+          "last_ms": 6205.4
+        },
+        "out.asr_partial": {
+          "n": 2,
+          "median_ms": 5858.3,
+          "p95_ms": 6852.0,
+          "p99_ms": 6940.3,
+          "last_ms": 6962.4
+        },
+        "asr": {
+          "n": 2,
+          "median_ms": 5596.7,
+          "p95_ms": 6215.1,
+          "p99_ms": 6270.0,
+          "last_ms": 6283.8
+        },
+        "out.asr": {
+          "n": 1,
+          "median_ms": 4909.6,
+          "p95_ms": 4909.6,
+          "p99_ms": 4909.6,
+          "last_ms": 4909.6
+        },
+        "asr_final_latency": {
+          "n": 2,
+          "median_ms": 8786.1,
+          "p95_ms": 11013.9,
+          "p99_ms": 11212.0,
+          "last_ms": 11261.5
+        },
+        "out.asr_final_latency": {
+          "n": 1,
+          "median_ms": 6310.7,
+          "p95_ms": 6310.7,
+          "p99_ms": 6310.7,
+          "last_ms": 6310.7
+        },
+        "mt": {
+          "n": 2,
+          "median_ms": 878.5,
+          "p95_ms": 1358.9,
+          "p99_ms": 1401.6,
+          "last_ms": 1412.3
+        },
+        "out.mt": {
+          "n": 1,
+          "median_ms": 344.8,
+          "p95_ms": 344.8,
+          "p99_ms": 344.8,
+          "last_ms": 344.8
+        },
+        "e2e_text": {
+          "n": 2,
+          "median_ms": 9986.5,
+          "p95_ms": 12793.1,
+          "p99_ms": 13042.6,
+          "last_ms": 13105.0
+        },
+        "out.e2e_text": {
+          "n": 1,
+          "median_ms": 6868.1,
+          "p95_ms": 6868.1,
+          "p99_ms": 6868.1,
+          "last_ms": 6868.1
+        },
+        "in.asr": {
+          "n": 1,
+          "median_ms": 6283.8,
+          "p95_ms": 6283.8,
+          "p99_ms": 6283.8,
+          "last_ms": 6283.8
+        },
+        "in.asr_final_latency": {
+          "n": 1,
+          "median_ms": 11261.5,
+          "p95_ms": 11261.5,
+          "p99_ms": 11261.5,
+          "last_ms": 11261.5
+        },
+        "in.mt": {
+          "n": 1,
+          "median_ms": 1412.3,
+          "p95_ms": 1412.3,
+          "p99_ms": 1412.3,
+          "last_ms": 1412.3
+        },
+        "in.e2e_text": {
+          "n": 1,
+          "median_ms": 13105.0,
+          "p95_ms": 13105.0,
+          "p99_ms": 13105.0,
+          "last_ms": 13105.0
+        },
+        "in.asr_partial": {
+          "n": 1,
+          "median_ms": 6205.4,
+          "p95_ms": 6205.4,
+          "p99_ms": 6205.4,
+          "last_ms": 6205.4
+        },
+        "voice_build": {
+          "n": 3,
+          "median_ms": 486.6,
+          "p95_ms": 24812.4,
+          "p99_ms": 26974.7,
+          "last_ms": 435.1
+        },
+        "out.voice_build": {
+          "n": 1,
+          "median_ms": 27515.3,
+          "p95_ms": 27515.3,
+          "p99_ms": 27515.3,
+          "last_ms": 27515.3
+        },
+        "tts_first": {
+          "n": 2,
+          "median_ms": 18820.9,
+          "p95_ms": 21226.2,
+          "p99_ms": 21440.1,
+          "last_ms": 21493.5
+        },
+        "out.tts_first": {
+          "n": 1,
+          "median_ms": 16148.3,
+          "p95_ms": 16148.3,
+          "p99_ms": 16148.3,
+          "last_ms": 16148.3
+        },
+        "e2e_first_audio": {
+          "n": 2,
+          "median_ms": 60621.1,
+          "p95_ms": 70011.6,
+          "p99_ms": 70846.3,
+          "last_ms": 71055.0
+        },
+        "out.e2e_first_audio": {
+          "n": 1,
+          "median_ms": 50187.2,
+          "p95_ms": 50187.2,
+          "p99_ms": 50187.2,
+          "last_ms": 50187.2
+        },
+        "in.voice_build": {
+          "n": 2,
+          "median_ms": 460.9,
+          "p95_ms": 484.1,
+          "p99_ms": 486.1,
+          "last_ms": 435.1
+        },
+        "in.tts_first": {
+          "n": 1,
+          "median_ms": 21493.5,
+          "p95_ms": 21493.5,
+          "p99_ms": 21493.5,
+          "last_ms": 21493.5
+        },
+        "in.e2e_first_audio": {
+          "n": 1,
+          "median_ms": 71055.0,
+          "p95_ms": 71055.0,
+          "p99_ms": 71055.0,
+          "last_ms": 71055.0
+        },
+        "tts": {
+          "n": 2,
+          "median_ms": 36503.3,
+          "p95_ms": 39374.1,
+          "p99_ms": 39629.2,
+          "last_ms": 39693.0
+        },
+        "out.tts": {
+          "n": 1,
+          "median_ms": 33313.5,
+          "p95_ms": 33313.5,
+          "p99_ms": 33313.5,
+          "last_ms": 33313.5
+        },
+        "in.tts": {
+          "n": 1,
+          "median_ms": 39693.0,
+          "p95_ms": 39693.0,
+          "p99_ms": 39693.0,
+          "last_ms": 39693.0
+        }
+      },
+      "engine_errors": [],
+      "stop_ms": 4061,
+      "engine_process_gone": true,
+      "engine_gone_after_ms": 5,
+      "job_members_after_stop": [],
+      "ok": true
+    },
+    {
+      "round": 1,
+      "started": true,
+      "start_ms": 89235,
+      "error": null,
+      "steps": [
+        {
+          "step": "step.hardware",
+          "status": "Done",
+          "ms": 0,
+          "detail": "1 inputs, 2 outputs"
+        },
+        {
+          "step": "step.models",
+          "status": "Done",
+          "ms": 38,
+          "detail": "verified"
+        },
+        {
+          "step": "step.runtime",
+          "status": "Done",
+          "ms": 12976,
+          "detail": "pid 8236"
+        },
+        {
+          "step": "step.load",
+          "status": "Done",
+          "ms": 75849,
+          "detail": "whisper-small \u00B7 opus-mt \u00B7 qwen3-tts-0.6b"
+        },
+        {
+          "step": "step.cuda",
+          "status": "Warning",
+          "ms": 5,
+          "detail": "CUDA not available: CPU inference"
+        },
+        {
+          "step": "step.audio",
+          "status": "Done",
+          "ms": 2,
+          "detail": "24 kHz render, 16 kHz capture, 10 ms packets"
+        },
+        {
+          "step": "step.vmic",
+          "status": "Done",
+          "ms": 5,
+          "detail": "CABLE Input (test)"
+        },
+        {
+          "step": "step.warmup",
+          "status": "Done",
+          "ms": 12,
+          "detail": "asr 4257 ms, mt 102 ms -\u003E Hey, what\u0027s up?, tts 12819 ms"
+        },
+        {
+          "step": "step.devices",
+          "status": "Done",
+          "ms": 1,
+          "detail": "mic.wav \u2192 CABLE Input (test) \u00B7 remote.wav \u2192 mem:headphones"
+        },
+        {
+          "step": "step.pipelines",
+          "status": "Done",
+          "ms": 271,
+          "detail": "ru\u2192en \u00B7 en\u2192ru \u00B7 AEC"
+        },
+        {
+          "step": "step.active",
+          "status": "Done",
+          "ms": 0,
+          "detail": "ultra_fast"
+        }
+      ],
+      "engine_status": {
+        "state": "ready",
+        "mode": "ultra_fast",
+        "plan": {
+          "asr": "whisper-small",
+          "asr_device": "cpu",
+          "mt": "opus-mt",
+          "llm": null,
+          "tts_device": "cpu",
+          "note": "No CUDA GPU: CPU models; translation by opus-mt; neural TTS on CPU (slow)"
+        },
+        "progress": [
+          {
+            "step": "plan",
+            "status": "done",
+            "detail": "{\u0027asr\u0027: \u0027whisper-small\u0027, \u0027asr_device\u0027: \u0027cpu\u0027, \u0027mt\u0027: \u0027opus-mt\u0027, \u0027llm\u0027: None, \u0027tts_device\u0027: \u0027cpu\u0027, \u0027note\u0027: \u0027No CUDA GPU: CPU models; translation by opus-mt; neural TTS on CPU (slow)\u0027}",
+            "t": 1795801791.8210468
+          },
+          {
+            "step": "asr",
+            "status": "loading",
+            "detail": "whisper-small on cpu",
+            "t": 1795801791.823071
+          },
+          {
+            "step": "asr",
+            "status": "done",
+            "detail": "whisper-small (cpu, int8)",
+            "t": 1795801820.0125127
+          },
+          {
+            "step": "mt",
+            "status": "done",
+            "detail": "opus-mt (cpu)",
+            "t": 1795801829.721707
+          },
+          {
+            "step": "tts",
+            "status": "loading",
+            "detail": "Qwen3-TTS on cpu",
+            "t": 1795801829.721707
+          },
+          {
+            "step": "tts",
+            "status": "done",
+            "detail": "Qwen3-TTS (cpu)",
+            "t": 1795801850.1880436
+          },
+          {
+            "step": "warmup",
+            "status": "asr",
+            "detail": "4257 ms",
+            "t": 1795801854.4495132
+          },
+          {
+            "step": "warmup",
+            "status": "mt",
+            "detail": "102 ms -\u003E Hey, what\u0027s up?",
+            "t": 1795801854.5524461
+          },
+          {
+            "step": "warmup",
+            "status": "tts",
+            "detail": "12819 ms",
+            "t": 1795801867.371516
+          }
+        ],
+        "errors": [],
+        "hardware": {
+          "os": "Windows-2025Server-10.0.26100-SP0",
+          "python": "3.12.10",
+          "cpu": "Intel64 Family 6 Model 207 Stepping 2, GenuineIntel",
+          "cpu_count": 2,
+          "ram_mb": 8186,
+          "cuda": false,
+          "gpu": null,
+          "vram_total_mb": null,
+          "driver": null,
+          "compute_capability": null,
+          "ct2_cuda_devices": 0
+        },
+        "models": {
+          "asr": "whisper-small",
+          "asr_device": "cpu",
+          "mt": "opus-mt",
+          "mt_fallback": null,
+          "mt_routes": {},
+          "tts": "qwen3-tts-0.6b",
+          "tts_device": "cpu"
+        }
+      },
+      "job_members": [
+        8236,
+        7352
+      ],
+      "outgoing": {
+        "source": "\u041F\u043E\u0441\u043B\u0435, \u043E\u043D \u0431\u044B\u043B \u043F\u0435\u0440\u0435\u043C\u0435\u0449\u0435\u043D \u0432 \u0433\u043E\u0441\u043F\u0438\u0442\u0430\u043B\u044C \u0410\u0434\u0435\u043D\u0431\u0440\u0443\u043A \u0432 \u041A\u0435\u043C\u0431\u0440\u0435\u043D\u0436\u0435.",
+        "translation": "After that, he was moved to Adenbrook Hospital in Kembreng.",
+        "speech_s": 5.4
+      },
+      "incoming": {
+        "source": "The term bug is used by entomologists in a formal sense for this group of insects.",
+        "translation": "\u0422\u0435\u0440\u043C\u0438\u043D \u00AB \u0436\u0443\u0447\u043E\u043A\u00BB \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0435\u0442\u0441\u044F \u044D\u043D\u0442\u043E\u043C\u043E\u043B\u043E\u0433\u0430\u043C\u0438 \u0432 \u0444\u043E\u0440\u043C\u0430\u043B\u044C\u043D\u043E\u043C \u0441\u043C\u044B\u0441\u043B\u0435 \u0434\u043B\u044F \u044D\u0442\u043E\u0439 \u0433\u0440\u0443\u043F\u043F\u044B \u043D\u0430\u0441\u0435\u043A\u043E\u043C\u044B\u0445.",
+        "speech_s": 6.8
+      },
+      "metrics": {
+        "asr_partial": {
+          "n": 3,
+          "median_ms": 7978.9,
+          "p95_ms": 9804.3,
+          "p99_ms": 9966.6,
+          "last_ms": 7978.9
+        },
+        "out.asr_partial": {
+          "n": 2,
+          "median_ms": 7343.7,
+          "p95_ms": 9740.8,
+          "p99_ms": 9953.9,
+          "last_ms": 10007.2
+        },
+        "asr": {
+          "n": 2,
+          "median_ms": 5734.3,
+          "p95_ms": 6541.9,
+          "p99_ms": 6613.7,
+          "last_ms": 6631.6
+        },
+        "out.asr": {
+          "n": 1,
+          "median_ms": 4837.1,
+          "p95_ms": 4837.1,
+          "p99_ms": 4837.1,
+          "last_ms": 4837.1
+        },
+        "asr_final_latency": {
+          "n": 2,
+          "median_ms": 8813.0,
+          "p95_ms": 11191.3,
+          "p99_ms": 11402.7,
+          "last_ms": 11455.5
+        },
+        "out.asr_final_latency": {
+          "n": 1,
+          "median_ms": 6170.4,
+          "p95_ms": 6170.4,
+          "p99_ms": 6170.4,
+          "last_ms": 6170.4
+        },
+        "mt": {
+          "n": 2,
+          "median_ms": 9247.0,
+          "p95_ms": 17227.6,
+          "p99_ms": 17937.0,
+          "last_ms": 18114.3
+        },
+        "out.mt": {
+          "n": 1,
+          "median_ms": 379.7,
+          "p95_ms": 379.7,
+          "p99_ms": 379.7,
+          "last_ms": 379.7
+        },
+        "e2e_text": {
+          "n": 2,
+          "median_ms": 18380.4,
+          "p95_ms": 28839.0,
+          "p99_ms": 29768.7,
+          "last_ms": 30001.1
+        },
+        "out.e2e_text": {
+          "n": 1,
+          "median_ms": 6759.7,
+          "p95_ms": 6759.7,
+          "p99_ms": 6759.7,
+          "last_ms": 6759.7
+        },
+        "voice_build": {
+          "n": 3,
+          "median_ms": 563.3,
+          "p95_ms": 5120.1,
+          "p99_ms": 5525.2,
+          "last_ms": 463.5
+        },
+        "out.voice_build": {
+          "n": 1,
+          "median_ms": 5626.4,
+          "p95_ms": 5626.4,
+          "p99_ms": 5626.4,
+          "last_ms": 5626.4
+        },
+        "in.asr": {
+          "n": 1,
+          "median_ms": 6631.6,
+          "p95_ms": 6631.6,
+          "p99_ms": 6631.6,
+          "last_ms": 6631.6
+        },
+        "in.asr_final_latency": {
+          "n": 1,
+          "median_ms": 11455.5,
+          "p95_ms": 11455.5,
+          "p99_ms": 11455.5,
+          "last_ms": 11455.5
+        },
+        "in.asr_partial": {
+          "n": 1,
+          "median_ms": 7978.9,
+          "p95_ms": 7978.9,
+          "p99_ms": 7978.9,
+          "last_ms": 7978.9
+        },
+        "in.mt": {
+          "n": 1,
+          "median_ms": 18114.3,
+          "p95_ms": 18114.3,
+          "p99_ms": 18114.3,
+          "last_ms": 18114.3
+        },
+        "in.e2e_text": {
+          "n": 1,
+          "median_ms": 30001.1,
+          "p95_ms": 30001.1,
+          "p99_ms": 30001.1,
+          "last_ms": 30001.1
+        },
+        "tts_first": {
+          "n": 2,
+          "median_ms": 20937.7,
+          "p95_ms": 21340.0,
+          "p99_ms": 21375.8,
+          "last_ms": 20490.8
+        },
+        "out.tts_first": {
+          "n": 1,
+          "median_ms": 21384.7,
+          "p95_ms": 21384.7,
+          "p99_ms": 21384.7,
+          "last_ms": 21384.7
+        },
+        "e2e_first_audio": {
+          "n": 2,
+          "median_ms": 43356.6,
+          "p95_ms": 52325.7,
+          "p99_ms": 53123.0,
+          "last_ms": 53322.3
+        },
+        "out.e2e_first_audio": {
+          "n": 1,
+          "median_ms": 33390.9,
+          "p95_ms": 33390.9,
+          "p99_ms": 33390.9,
+          "last_ms": 33390.9
+        },
+        "in.voice_build": {
+          "n": 2,
+          "median_ms": 513.4,
+          "p95_ms": 558.3,
+          "p99_ms": 562.3,
+          "last_ms": 463.5
+        },
+        "in.tts_first": {
+          "n": 1,
+          "median_ms": 20490.8,
+          "p95_ms": 20490.8,
+          "p99_ms": 20490.8,
+          "last_ms": 20490.8
+        },
+        "in.e2e_first_audio": {
+          "n": 1,
+          "median_ms": 53322.3,
+          "p95_ms": 53322.3,
+          "p99_ms": 53322.3,
+          "last_ms": 53322.3
+        },
+        "tts": {
+          "n": 2,
+          "median_ms": 35917.8,
+          "p95_ms": 39871.2,
+          "p99_ms": 40222.6,
+          "last_ms": 40310.4
+        },
+        "out.tts": {
+          "n": 1,
+          "median_ms": 31525.1,
+          "p95_ms": 31525.1,
+          "p99_ms": 31525.1,
+          "last_ms": 31525.1
+        },
+        "in.tts": {
+          "n": 1,
+          "median_ms": 40310.4,
+          "p95_ms": 40310.4,
+          "p99_ms": 40310.4,
+          "last_ms": 40310.4
+        }
+      },
+      "engine_errors": [],
+      "stop_ms": 3898,
+      "engine_process_gone": true,
+      "engine_gone_after_ms": 13,
+      "job_members_after_stop": [],
+      "ok": true
+    }
+  ],
+  "guard": "job-object(kill-on-close)",
+  "exit_code": 0
+}

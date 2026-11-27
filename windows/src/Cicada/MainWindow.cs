@@ -270,6 +270,8 @@ sealed class DashboardPage : Grid, IDisposable
         var chips = Ui.Row(8,
             Ui.Chip(Ui.Row(6, Ui.Icon("swap", 12, "Text2"), langChip)),
             Ui.Chip(Ui.Row(6, Ui.Text(S.T("latency"), 12, "Text3"), latencyChip)));
+        chips.VerticalAlignment = VerticalAlignment.Top;
+        foreach (var c in chips.Children.OfType<FrameworkElement>()) c.VerticalAlignment = VerticalAlignment.Top;
         DockPanel.SetDock(chips, Dock.Right);
         head.Children.Add(chips);
         head.Children.Add(Ui.Col(2, Ui.Text(S.T("nav.dashboard"), 22, "Text", FontWeights.SemiBold), Ui.Text(S.T("app.tagline"), 13, "Text3")));

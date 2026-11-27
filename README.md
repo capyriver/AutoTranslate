@@ -133,10 +133,21 @@ Reports are in `dist/reports/`.
 - Engine shutdown and parent-death cleanup work.
 - `Cicada.exe` and `Cicada-Setup-x64.exe` build.
 
-**Verified on a clean Windows runner (CI, no GPU).** See the latest `windows` workflow run and its
-`windows-e2e-reports` artifact for the actual results of: silent install, provisioning,
-both-directions self-test, crash cleanup through the Job Object, GUI launch and close with
-screenshots, and uninstall.
+**Verified on a clean Windows runner** (GitHub Actions `windows-latest`, Windows Server 2025, no GPU;
+run #14, reports and screenshots in `dist/reports/windows-ci/`):
+- 17 + 221 unit tests pass.
+- The pinned manifest builds: 136 components, each with an official URL and SHA-256.
+- `Cicada.exe` and `Cicada-Setup-x64.exe` build. Silent per-user install and uninstall work.
+- `Cicada.exe --provision` installs 128 components with SHA-256 checks. pip runs offline, and the
+  OPUS-MT models are converted locally.
+- **Both directions, real engine, 2× START/STOP:**
+  - RU→EN: "After that, he was moved to Adenbrook Hospital in Kembreng." This is the CPU recognizer
+    mishearing "Кембридже".
+  - EN→RU: «Термин «жучок» используется энтомологами в формальном смысле для этой группы насекомых.»
+  - The synthesized speech was re-recognized: WER 0.0 for Russian, 0.1–0.2 for English.
+  - The engine process is gone 5–13 ms after STOP.
+- Force-killing `Cicada.exe` leaves no child processes, via the Job Object.
+- Screenshots of all 7 pages, the setup wizard and the CPU/GPU installer render.
 
 **Not verified (no hardware available).**
 - RTX 3050 latency and VRAM.
