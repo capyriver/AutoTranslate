@@ -1,0 +1,10 @@
+Cicada Realtime Translator
+Copyright 2026 capyriver
+
+This product includes software from Cicada (https://github.com/wquguru/cicada),
+Copyright wquguru, licensed under the Apache License, Version 2.0 (see LICENSE).
+Imported from upstream commit be9785d562dfcfd22e3d1753a991400c5781f330 and modified:
+the Windows app is restructured around a local speech-to-speech engine; the original
+tray/notes app is kept as windows/src/CicadaNotes.
+
+Third-party components and model licenses are listed in THIRD_PARTY_NOTICES.md.

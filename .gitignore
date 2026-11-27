@@ -1,0 +1,10 @@
+bin/
+obj/
+build/
+dist/out/
+*.user
+__pycache__/
+*.pyc
+.pytest_cache/
+engine/.venv/
+models/
