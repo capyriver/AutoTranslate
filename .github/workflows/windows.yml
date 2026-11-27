@@ -142,7 +142,7 @@ jobs:
             $bmp.Save("$PWD\dist\reports\screenshots\$name.png"); $g.Dispose(); $bmp.Dispose()
           }
           foreach ($lang in "ru","en") {
-            $s.UiLanguage = $lang; $s | ConvertTo-Json | Set-Content $cfg
+            $s | Add-Member -Force UiLanguage $lang; $s | ConvertTo-Json | Set-Content $cfg
             $p = Start-Process $exe -PassThru
             Start-Sleep 12
             $p.Refresh()
@@ -152,7 +152,7 @@ jobs:
             $p.CloseMainWindow() | Out-Null
             if (-not $p.WaitForExit(20000)) { throw "app did not close" }
           }
-          $s.Theme = "light"; $s.UiLanguage = "en"; $s | ConvertTo-Json | Set-Content $cfg
+          $s | Add-Member -Force Theme "light"; $s | Add-Member -Force UiLanguage "en"; $s | ConvertTo-Json | Set-Content $cfg
           $p = Start-Process $exe -PassThru; Start-Sleep 12; Shot "dashboard-light"; $p.CloseMainWindow() | Out-Null; $p.WaitForExit(20000) | Out-Null
           Start-Sleep 2
           $left = Get-Process | Where-Object { $_.Path -like "$env:LOCALAPPDATA\Cicada\*" -or $_.Path -like "$env:LOCALAPPDATA\Programs\Cicada\*" }
@@ -166,13 +166,19 @@ jobs:
           Start-Sleep 3
           "uninstall exit $($p.ExitCode); exe present: $(Test-Path "$env:LOCALAPPDATA\Programs\Cicada\Cicada.exe")"
 
+      - name: Collect logs
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist/reports/logs | Out-Null
+          Copy-Item "$env:LOCALAPPDATA\Cicada\logs\*" dist/reports/logs -ErrorAction SilentlyContinue
+          Copy-Item "$env:LOCALAPPDATA\Cicada\*.json" dist/reports/logs -ErrorAction SilentlyContinue
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: windows-e2e-reports
-          path: |
-            dist/reports/**
-            ~/AppData/Local/Cicada/logs/**
+          path: dist/reports/**
       - uses: actions/upload-artifact@v4
         with:
           name: cicada-windows-x64
