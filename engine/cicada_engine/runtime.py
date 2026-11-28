@@ -33,6 +33,16 @@ LLM_FILES = {
 }
 
 
+class CudaFault(RuntimeError):
+    """The GPU faulted (launch failure, illegal access, TDR): this process's CUDA context is gone."""
+
+
+def is_cuda_fault(e: BaseException) -> bool:
+    s = f"{type(e).__name__}: {e}".lower()
+    return any(k in s for k in ("unspecified launch failure", "illegal memory access", "cuda error", "cudnn_status",
+                                "cublas_status", "device-side assert", "misaligned address", "launch timed out"))
+
+
 def is_oom(e: BaseException) -> bool:
     s = f"{type(e).__name__}: {e}".lower()
     return "out of memory" in s or "cuda_error_out_of_memory" in s or "cublas_status_alloc_failed" in s
@@ -52,6 +62,10 @@ class Runtime:
         self.mode = None
         self.plan: dict = {}
         self.errors: list[str] = []
+        self.error_kind: str | None = None
+        # Safe GPU mode (after a CUDA fault): recognition and translation stay on the GPU, the voice
+        # is the Windows one. CICADA_SAFE_GPU=1 is set by the app when it restarts the engine.
+        self.safe_gpu = os.environ.get("CICADA_SAFE_GPU") == "1"
         self.lock = threading.Lock()
         self.hw = hw.detect()
         if force_cpu:
@@ -63,6 +77,7 @@ class Runtime:
 
     def _step(self, step: str, status: str, detail: str = "") -> None:
         self.progress.append({"step": step, "status": status, "detail": detail, "t": time.time()})
+        print(f"[{step}] {status} {detail}", file=sys.stderr, flush=True)
 
     # ---------------------------------------------------------------------------------------------
     def load(self, mode: str = "balanced", tts: bool = True) -> dict:
@@ -70,10 +85,13 @@ class Runtime:
             if self.state == "ready" and self.mode == mode:
                 return self.status()
             self.unload_locked()
-            self.state, self.mode, self.progress, self.errors = "loading", mode, [], []
+            self.state, self.mode, self.progress, self.errors, self.error_kind = "loading", mode, [], [], None
             self.sched = Scheduler(on_error=self._lane_error)
             cuda = bool(self.hw.get("cuda")) and not self.force_cpu
-            self.plan = hw.plan(mode, self.hw.get("vram_total_mb"), cuda)
+            self.plan = hw.plan(mode, hw.usable_vram_mb(self.hw), cuda)
+            if self.safe_gpu and self.plan.get("tts_device") not in (None, "system"):
+                self.plan["tts_device"] = "system"
+                self.plan["note"] = "safe GPU mode after a CUDA fault: Windows voice"
             self._step("plan", "done", str(self.plan))
             try:
                 self._load_asr()
@@ -88,6 +106,7 @@ class Runtime:
             except Exception as e:  # noqa: BLE001
                 self.errors.append(f"{type(e).__name__}: {e}")
                 self.state = "error"
+                self.error_kind = "cuda_fault" if isinstance(e, CudaFault) or is_cuda_fault(e) else "load"
                 self._step("load", "error", str(e))
             return self.status()
 
@@ -147,8 +166,14 @@ class Runtime:
         try:
             if server:
                 url = self._start_llama_server(server, f, gpu)
-                self._step("llm", "done", f"{name} via llama-server ({'cuda' if gpu else 'cpu'})")
-                return LlamaMT(server_url=url, name=name)
+                m = LlamaMT(server_url=url, name=name)
+                # The first request compiles CUDA kernels and fills caches: give it time once, here,
+                # so warm-up and real sentences use the normal short timeout.
+                self._step("llm", "loading", f"{name}: first run on the GPU…")
+                t0 = time.perf_counter()
+                m.chat([{"role": "user", "content": "Hi"}], max_tokens=4, timeout=240)
+                self._step("llm", "done", f"{name} via llama-server ({'cuda' if gpu else 'cpu'}), first run {time.perf_counter() - t0:.1f} s")
+                return m
             self._step("llm", "loading", f"{name} in-process")
             m = LlamaMT(model_path=f, n_gpu_layers=-1 if gpu else 0, name=name)
             self._step("llm", "done", f"{name} in-process ({'cuda' if gpu else 'cpu'})")
@@ -226,24 +251,46 @@ class Runtime:
                 self.tts = SilentFallbackTTS()
 
     def _warmup(self) -> None:
-        """Run each model once so the first real sentence doesn't pay for kernel compilation."""
+        """Run each model once so the first real sentence doesn't pay for kernel compilation.
+        A part that fails is degraded, not fatal: slow LLM -> opus-mt, broken GPU synthesis ->
+        reported as `cuda_fault` (the CUDA context is unusable after such an error, so the app
+        restarts the engine in safe mode rather than limping on in this process)."""
         t0 = time.perf_counter()
         rng = np.random.default_rng(0)
         noise = (rng.standard_normal(16000) * 0.003).astype(np.float32)
         self.asr.transcribe(noise, "en")
         self._step("warmup", "asr", f"{(time.perf_counter() - t0) * 1000:.0f} ms")
         t1 = time.perf_counter()
-        r = self.translator.translate("Привет, как дела?", "ru", "en", stream_id="warmup")
-        self.translator.reset("warmup")
-        self._step("warmup", "mt", f"{(time.perf_counter() - t1) * 1000:.0f} ms -> {r.text}")
+        try:
+            r = self.translator.translate("Привет, как дела?", "ru", "en", stream_id="warmup")
+            self._step("warmup", "mt", f"{(time.perf_counter() - t1) * 1000:.0f} ms -> {r.text}")
+        except Exception as e:  # noqa: BLE001
+            self._step("warmup", "mt", f"LLM failed ({type(e).__name__}: {e}); using opus-mt only")
+            self._drop_llm()
+        finally:
+            self.translator.reset("warmup")
         if isinstance(self.tts, QwenTTS):
             t2 = time.perf_counter()
-            # Any voice works for warm-up: a short synthetic vowel-like tone gives an x-vector.
-            t = np.arange(24000) / 24000
-            tone = (0.1 * np.sin(2 * np.pi * 140 * t) * (1 + 0.5 * np.sin(2 * np.pi * 3 * t))).astype(np.float32)
-            v = self.tts.make_voice(tone, 24000, None, "warmup")
-            self.tts.synthesize("Hello.", "en", v)
-            self._step("warmup", "tts", f"{(time.perf_counter() - t2) * 1000:.0f} ms")
+            try:
+                # Any voice works for warm-up: a short synthetic vowel-like tone gives an x-vector.
+                t = np.arange(24000) / 24000
+                tone = (0.1 * np.sin(2 * np.pi * 140 * t) * (1 + 0.5 * np.sin(2 * np.pi * 3 * t))).astype(np.float32)
+                v = self.tts.make_voice(tone, 24000, None, "warmup")
+                self.tts.synthesize("Hello.", "en", v)
+                self._step("warmup", "tts", f"{(time.perf_counter() - t2) * 1000:.0f} ms")
+            except Exception as e:  # noqa: BLE001
+                msg = f"{type(e).__name__}: {e}"
+                self._step("warmup", "tts", "failed: " + msg)
+                if is_cuda_fault(e):
+                    raise CudaFault("voice synthesis on the GPU failed: " + msg.splitlines()[0]) from e
+                self.tts = SilentFallbackTTS()
+                self.voices = VoiceBank(self.tts, os.path.join(self.data_dir, "voices"))
+
+    def _drop_llm(self) -> None:
+        tr = self.translator
+        marian = tr.fallback if tr.fallback is not None else tr.primary
+        self._stop_llama_server()
+        self.translator = Translator(marian, None)
 
     def _lane_error(self, lane: str, e: BaseException) -> None:
         self.errors.append(f"{lane}: {type(e).__name__}: {e}")
@@ -278,6 +325,7 @@ class Runtime:
     def status(self) -> dict:
         return {
             "state": self.state, "mode": self.mode, "plan": self.plan, "progress": self.progress,
+            "error_kind": self.error_kind, "safe_gpu": self.safe_gpu,
             "errors": self.errors[-5:], "hardware": self.hw,
             "models": {
                 "asr": getattr(self.asr, "label", None),

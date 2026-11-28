@@ -68,7 +68,11 @@ class QwenTTS:
         if device == "auto":
             device = "cuda:0" if torch.cuda.is_available() else "cpu"
         if dtype == "auto":
-            dt = torch.float16 if device.startswith("cuda") else torch.float32
+            # bf16 on GPUs that support it (RTX 30xx+): Qwen3-TTS's recommended dtype, no fp16 overflow.
+            if device.startswith("cuda"):
+                dt = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+            else:
+                dt = torch.float32
         else:
             dt = getattr(torch, dtype)
         kw = {"device_map": device, "dtype": dt}

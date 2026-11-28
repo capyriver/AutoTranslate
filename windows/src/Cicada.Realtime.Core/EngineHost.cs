@@ -89,7 +89,7 @@ public sealed class PidRegistry(string file)
 }
 
 public sealed record EngineLaunch(string Python, string EngineDir, string ModelsDir, string DataDir, bool ForceCpu = false,
-    IReadOnlyDictionary<string, string>? ExtraEnv = null, TimeSpan? ReadyTimeout = null);
+    IReadOnlyDictionary<string, string>? ExtraEnv = null, TimeSpan? ReadyTimeout = null, string? LogFile = null);
 
 /// Starts and stops the private engine process. Loopback-only port, per-launch random token
 /// passed through the environment (never the command line), no console window.
@@ -142,10 +142,23 @@ public sealed class EngineHost : IAsyncDisposable
         guard.Adopt(p);
         registry.Add(p, "engine");
         proc = p;
+        StreamWriter? engineLog = null;
+        if (l.LogFile is not null)
+        {
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(l.LogFile)!);
+                if (File.Exists(l.LogFile) && new FileInfo(l.LogFile).Length > 8_000_000) File.Move(l.LogFile, l.LogFile + ".old", true);
+                engineLog = new StreamWriter(new FileStream(l.LogFile, FileMode.Append, FileAccess.Write, FileShare.ReadWrite)) { AutoFlush = true };
+                engineLog.WriteLine($"==== {DateTime.Now:yyyy-MM-dd HH:mm:ss} engine pid {p.Id}");
+            }
+            catch { engineLog = null; }
+        }
         p.ErrorDataReceived += (_, e) =>
         {
-            if (e.Data is null) return;
+            if (e.Data is null) { engineLog?.Dispose(); return; }
             lock (stderrTail) { stderrTail.Add(e.Data); if (stderrTail.Count > 60) stderrTail.RemoveAt(0); }
+            try { lock (stderrTail) engineLog?.WriteLine(e.Data); } catch { }
         };
         p.BeginErrorReadLine();
         log($"engine: pid {p.Id} ({guard.Kind})");

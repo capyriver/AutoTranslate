@@ -48,7 +48,8 @@ sealed class Services
         EnsureEngineFiles();
         var py = Environment.GetEnvironmentVariable("CICADA_PYTHON") ?? Paths.Python;
         var dir = Environment.GetEnvironmentVariable("CICADA_ENGINE_DIR") ?? Paths.Engine;
-        return new EngineLaunch(py, dir, Paths.Models, Paths.Data, ForceCpu: Environment.GetEnvironmentVariable("CICADA_FORCE_CPU") == "1" || Config.InstallProfile == "cpu");
+        return new EngineLaunch(py, dir, Paths.Models, Paths.Data, ForceCpu: Environment.GetEnvironmentVariable("CICADA_FORCE_CPU") == "1" || Config.InstallProfile == "cpu",
+            LogFile: Path.Combine(Paths.Logs, "engine.log"));
     }
 
     (bool, string?) CheckInstall()

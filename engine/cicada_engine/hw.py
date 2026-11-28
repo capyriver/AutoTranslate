@@ -123,6 +123,17 @@ VRAM_MB = {
 }
 
 
+def usable_vram_mb(info: dict) -> float | None:
+    """What we may plan with: free VRAM right now (Windows, the browser and the display use some),
+    capped by 90 % of the total; falls back to the total when free memory can't be read."""
+    total = info.get("vram_total_mb")
+    rows = nvidia_smi("memory.free")
+    free = _num(rows[0][0]) if rows else None
+    if total and free:
+        return min(total * 0.9, free - 300) / 0.9   # plan() applies the 90 % margin itself
+    return total
+
+
 def plan(mode: str, vram_mb: float | None, cuda: bool) -> dict:
     """Pick components for a mode so the total fits in VRAM with a 10 % margin."""
     if not cuda or not vram_mb:
@@ -138,16 +149,16 @@ def plan(mode: str, vram_mb: float | None, cuda: bool) -> dict:
     need = VRAM_MB[f"{asr}:int8_float16"] + VRAM_MB["qwen3-tts-0.6b:fp16"] + VRAM_MB["opus-mt:int8"]
     if llm:
         need += VRAM_MB["qwen3-4b-q4_k_m:ctx2048"]
-    if need > budget and llm:
-        llm = "qwen2.5-3b"
-        need += VRAM_MB["qwen2.5-3b-q4_k_m:ctx2048"] - VRAM_MB["qwen3-4b-q4_k_m:ctx2048"]
+    # Qwen2.5-3B is not a fallback: the benchmark rejected it (mixed scripts, Chinese tokens).
     if need > budget and llm:
         llm = None
-        need -= VRAM_MB["qwen2.5-3b-q4_k_m:ctx2048"]
+        need -= VRAM_MB["qwen3-4b-q4_k_m:ctx2048"]
     if need > budget:
         asr = "whisper-medium"
         need += VRAM_MB["whisper-medium:int8_float16"] - VRAM_MB["whisper-large-v3-turbo:int8_float16"]
     tts_device = "cuda" if need <= budget else "cpu"
+    if tts_device == "cpu":
+        tts_device = "system"   # CPU cloning is ~5x slower than real time: the Windows voice speaks instead
     return {"asr": asr, "asr_device": "cuda", "mt": "llm" if llm else "opus-mt", "llm": llm,
             "tts_device": tts_device, "vram_planned_mb": int(need), "vram_budget_mb": int(budget)}
 

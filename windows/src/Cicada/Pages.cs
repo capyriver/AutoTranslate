@@ -615,6 +615,8 @@ sealed class DiagnosticsPage : Grid, IDisposable
             $"State: {svc.Controller.State}{(svc.Controller.Error is { } e ? " · " + e : "")}",
             $"Mic AEC: {(svc.Controller.MicEchoCancelled ? "on" : "off / n.a.")} · Virtual mic: {svc.Controller.VirtualMicName ?? (CableSetup.Installed ? "installed" : "missing")}",
             $"Free disk: {Provisioner.FreeBytes(svc.Paths.Root) / (1L << 30)} GB",
+            $"GPU: {gpuLine ??= SetupWizard.NvidiaSmi("name,memory.total,memory.free,driver_version") ?? "no NVIDIA GPU / nvidia-smi"}  (name, VRAM total MB, free MB, driver)",
+            $"Install profile: {svc.Config.InstallProfile ?? "—"} · mode {Modes.Wire(svc.Config.Mode)}",
         });
         var lines = new List<string>();
         if (svc.Guard is JobObjectGuard job)
@@ -627,13 +629,28 @@ sealed class DiagnosticsPage : Grid, IDisposable
         lock (Log.Tail) log.Text = string.Join("\n", Log.Tail.TakeLast(40));
     }
 
+    string? gpuLine;
+
     string Report()
     {
+        gpuLine = null;
         var sb = new StringBuilder();
         sb.AppendLine(info.Text).AppendLine().AppendLine(procs.Text).AppendLine();
         sb.AppendLine(svc.Controller.EngineStatus?.ToJsonString() ?? "");
         sb.AppendLine(svc.Controller.LastMetrics?["latency"]?.ToJsonString() ?? "");
         lock (Log.Tail) sb.AppendLine(string.Join("\n", Log.Tail.TakeLast(200)));
+        try
+        {
+            var engineLog = Path.Combine(svc.Paths.Logs, "engine.log");
+            if (File.Exists(engineLog))
+            {
+                using var fs = new FileStream(engineLog, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                using var rd = new StreamReader(fs);
+                var lines = rd.ReadToEnd().Split('\n');
+                sb.AppendLine().AppendLine("---- engine.log (last 150 lines) ----").AppendLine(string.Join("\n", lines.TakeLast(150)));
+            }
+        }
+        catch (Exception e) { sb.AppendLine("engine.log: " + e.Message); }
         return sb.ToString();   // no transcripts, no audio: only timings, states and errors
     }
 

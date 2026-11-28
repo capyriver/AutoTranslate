@@ -64,7 +64,7 @@ class LlamaMT:
                              n_threads=threads or max(1, (os.cpu_count() or 4) - 1), n_batch=512,
                              verbose=False, flash_attn=True)
 
-    def chat(self, messages: list[dict], max_tokens: int = 160) -> str:
+    def chat(self, messages: list[dict], max_tokens: int = 160, timeout: float = 30) -> str:
         params = dict(temperature=0.0, top_p=1.0, top_k=1, repeat_penalty=1.05, max_tokens=max_tokens,
                       stop=["</src>", "<src>", "\n\n"])
         if self.llm is not None:
@@ -74,7 +74,7 @@ class LlamaMT:
                            "chat_template_kwargs": {"enable_thinking": False}}).encode()
         req = urllib.request.Request(self.server_url.rstrip("/") + "/v1/chat/completions", body,
                                      {"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=30) as resp:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
             return json.loads(resp.read())["choices"][0]["message"]["content"] or ""
 
     def translate(self, text: str, src: str, tgt: str, context=None) -> TranslationResult:

@@ -149,33 +149,54 @@ public sealed class TranslatorController
 
             await Step(3, async s =>
             {
-                // Load runs on the engine; its progress list shows which model is loading.
-                using var poll = new CancellationTokenSource();
-                var watcher = Task.Run(async () =>
+                // Up to two attempts: if the GPU faults while loading (CUDA errors poison the whole
+                // engine process), restart the engine in safe GPU mode (Windows voice) and load again.
+                for (int attempt = 0; ; attempt++)
                 {
-                    while (!poll.IsCancellationRequested)
+                    using var poll = new CancellationTokenSource();
+                    var c = client;
+                    var watcher = Task.Run(async () =>
                     {
-                        try
+                        while (!poll.IsCancellationRequested)
                         {
-                            var st = await client.Status(poll.Token);
-                            if (st["progress"] is JsonArray p && p.Count > 0)
+                            try
                             {
-                                s.Detail = p[^1]?["detail"]?.ToString() ?? "";
-                                Changed?.Invoke();
+                                var st = await c.Status(poll.Token);
+                                if (st["progress"] is JsonArray p && p.Count > 0)
+                                {
+                                    s.Detail = p[^1]?["detail"]?.ToString() ?? "";
+                                    Changed?.Invoke();
+                                }
                             }
+                            catch { }
+                            try { await Task.Delay(400, poll.Token); } catch { }
                         }
-                        catch { }
-                        try { await Task.Delay(400, poll.Token); } catch { }
+                    });
+                    var status = await c.Load(cfg.Mode, true, ct);
+                    poll.Cancel();
+                    await watcher;
+                    EngineStatus = status;
+                    if (status["state"]?.ToString() == "ready")
+                    {
+                        var m = status["models"];
+                        s.Detail = $"{m?["asr"]} · {m?["mt"]} · {m?["tts"]}";
+                        if (status["safe_gpu"]?.GetValue<bool>() == true) { Warning = Strings.T("warn.safe_gpu"); s.Status = StepStatus.Warning; }
+                        break;
                     }
-                });
-                var status = await client.Load(cfg.Mode, true, ct);
-                poll.Cancel();
-                await watcher;
-                EngineStatus = status;
-                if (status["state"]?.ToString() != "ready")
-                    throw new UserFacingException("err.no_models", string.Join("; ", (status["errors"] as JsonArray)?.Select(e => e?.ToString()) ?? []));
-                var m = status["models"];
-                s.Detail = $"{m?["asr"]} · {m?["mt"]} · {m?["tts"]}";
+                    var errors = string.Join("; ", (status["errors"] as JsonArray)?.Select(e => e?.ToString()?.Split('\n')[0]) ?? []);
+                    if (status["error_kind"]?.ToString() == "cuda_fault" && attempt == 0)
+                    {
+                        log($"start: GPU fault while loading ({errors}); restarting the engine in safe GPU mode");
+                        s.Detail = Strings.T("warn.safe_gpu_restart");
+                        Changed?.Invoke();
+                        await host.Stop();
+                        var l = launch();
+                        var env = new Dictionary<string, string>(l.ExtraEnv ?? new Dictionary<string, string>()) { ["CICADA_SAFE_GPU"] = "1" };
+                        client = await host.Start(l with { ExtraEnv = env }, ct);
+                        continue;
+                    }
+                    throw new UserFacingException("err.load", errors);
+                }
             }, ct);
 
             await Step(4, async s =>
