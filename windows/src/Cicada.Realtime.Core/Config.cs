@@ -47,6 +47,7 @@ public sealed class AppConfig
     public bool MuteOriginalIncoming { get; set; }
     public bool TranslationOnlyOutgoing { get; set; } = true; // remote hears only my translated voice
     public bool MonitorMyTranslation { get; set; }            // hear my own translated voice too
+    public bool OnSpeakers { get; set; }                      // no headphones: mute my mic while their translation plays
 
     public bool PushToTalk { get; set; }
     public string PushToTalkKey { get; set; } = "RightCtrl";

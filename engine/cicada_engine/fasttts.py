@@ -101,9 +101,15 @@ class FastTTS:
                 return os.path.join(r, vid + ".onnx")
         return None
 
-    def _piper(self, text: str, vid: str) -> tuple[np.ndarray, int]:
+    def _piper(self, text: str, vid: str, speed: float = 1.0) -> tuple[np.ndarray, int]:
         v = self.voices[vid]
-        chunks = [c.audio_float_array for c in v.synthesize(text)]
+        cfg = None
+        if speed and abs(speed - 1) > 0.02:
+            # Piper's own duration control: natural speech at any speed (no time-stretch artifacts).
+            from piper import SynthesisConfig  # type: ignore
+            base = getattr(v.config, "length_scale", 1.0) or 1.0
+            cfg = SynthesisConfig(length_scale=base / speed)
+        chunks = [c.audio_float_array for c in v.synthesize(text, syn_config=cfg)]
         x = np.concatenate(chunks) if chunks else np.zeros(0, np.float32)
         return x.astype(np.float32), v.config.sample_rate
 
@@ -130,14 +136,12 @@ class FastTTS:
 
     def synthesize(self, text: str, lang: str, voice: Voice | None, speed: float = 1.0, pitch: float = 0.0) -> np.ndarray:
         vid = self._base_voice(lang, (voice.prompt or {}).get("pitch") if voice else None)
-        x, sr = self._piper(text, vid)
+        x, sr = self._piper(text, vid, speed or 1.0)
         if voice is not None and voice.prompt is not None:
             x = self.conv.convert(x, sr, self._base_se(vid), voice.prompt["se"])
             sr = self.conv.rate
         x = audio.resample(x, sr, self.rate)
         x = audio.trim_silence(x, self.rate, keep_ms=30)
-        if speed and abs(speed - 1) > 0.02:
-            x = audio.time_stretch(x, self.rate, speed)
         if pitch:
             x = audio.pitch_shift(x, self.rate, pitch)
         return audio.limit(audio.fade_edges(audio.normalize_loudness(x, -18), self.rate))

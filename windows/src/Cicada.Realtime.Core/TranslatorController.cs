@@ -376,8 +376,10 @@ public sealed class TranslatorController
         {
             outStream?.Control(new { type = "backlog", seconds = OutgoingAudio.Backlog });
             inStream?.Control(new { type = "backlog", seconds = IncomingAudio.Backlog });
-            // No echo cancellation and their translation is audible: don't let it into my mic.
-            if (!MicEchoCancelled && IncomingAudio.IsPlaying) outStream?.Control(new { type = "gate", seconds = 0.35 });
+            // On speakers without echo cancellation their translation would leak into my mic: pause
+            // it while that plays. With headphones (the default) the mic always stays open, so I'm
+            // translated even while they talk; the engine's text-echo guard still catches bleed.
+            if (config().OnSpeakers && !MicEchoCancelled && IncomingAudio.IsPlaying) outStream?.Control(new { type = "gate", seconds = 0.35 });
             if (host is { Running: false } && State == TranslatorState.Active) { Fail("err.engine", "engine process exited"); return; }
             if (++pumpTick % 4 == 0 && host.Client is { } c)
             {

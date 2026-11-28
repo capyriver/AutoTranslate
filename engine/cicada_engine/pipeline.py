@@ -41,6 +41,10 @@ MODES = {
 }
 
 
+# Seconds of a remote speaker's clean speech needed before their voice is cloned.
+MIN_AUTO_VOICE_S = 3.0
+
+
 class FeedbackGuard:
     """Remembers what we synthesized; recognized text that matches it is our own voice coming back
     (speaker bleed into the mic, a loopback misroute) and is never translated again."""
@@ -442,7 +446,7 @@ class DirectionPipeline:
             have += len(buf) / RATE
             existing = self.voices.get(f"auto-{self.name}")
             # Rebuild once more audio makes a better reference (>= 6 s), or first time (>= 1.5 s).
-            should = (existing is None and have >= 1.5) or (existing is not None and getattr(existing, "seconds", 0) < 6 <= have)
+            should = (existing is None and have >= MIN_AUTO_VOICE_S) or (existing is not None and getattr(existing, "seconds", 0) < 6 <= have)
             if not should:
                 return
             self.voice_building = True
@@ -470,7 +474,9 @@ class DirectionPipeline:
             if len(src) < int(1.0 * RATE):
                 live = np.concatenate(self.utt) if (self.utt and self.in_speech) else np.zeros(0, np.float32)
                 src = np.concatenate([self.last_utterance, live])
-        if len(src) < int(1.0 * RATE):
+        if len(src) < int(MIN_AUTO_VOICE_S * RATE):
+            # Too little of their voice yet: a clone from ~1 s of call audio sounds broken, so the
+            # first phrases use a clean stock voice; the clone takes over once there's enough speech.
             return None
         t0 = time.perf_counter()
         v = self.voices.create(f"auto-{self.name}", src[-10 * RATE:], RATE, None, persist=False)

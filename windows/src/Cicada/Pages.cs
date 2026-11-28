@@ -576,6 +576,7 @@ sealed class SettingsPage : Grid
                 Sw("settings.translation_only", c.TranslationOnlyOutgoing, v => c.TranslationOnlyOutgoing = v),
                 Sw("settings.mute_original", c.MuteOriginalIncoming, v => c.MuteOriginalIncoming = v),
                 Sw("settings.monitor", c.MonitorMyTranslation, v => c.MonitorMyTranslation = v),
+                Sw("settings.speakers", c.OnSpeakers, v => c.OnSpeakers = v),
                 Sw("settings.clone_remote", c.CloneRemoteVoice, v => c.CloneRemoteVoice = v),
                 Sw("settings.bargein", c.BargeIn, v => c.BargeIn = v),
                 Sw("settings.ptt", c.PushToTalk, v => c.PushToTalk = v)));
