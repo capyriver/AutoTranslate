@@ -30,7 +30,7 @@ public sealed class AppConfig
     public string UiLanguage { get; set; } = "ru";             // "ru" | "en"
     public string Theme { get; set; } = "dark";                // "dark" | "light"
     public bool ReducedMotion { get; set; }
-    public PerformanceMode Mode { get; set; } = PerformanceMode.Balanced;
+    public PerformanceMode Mode { get; set; } = PerformanceMode.UltraFast;
     public bool ModeChosenByUser { get; set; }
 
     public string MyLanguage { get; set; } = "ru";

@@ -94,7 +94,7 @@ jobs:
         timeout-minutes: 60
         run: |
           $exe = "$env:LOCALAPPDATA\Programs\CapyTranslate\CapyTranslate.exe"
-          $p = Start-Process $exe -ArgumentList "--provision","--groups","core,asr-cpu,mt-src,tts","--report","$PWD\dist\reports\provision-windows.json" -Wait -PassThru -NoNewWindow
+          $p = Start-Process $exe -ArgumentList "--provision","--groups","core,asr-cpu,mt-src,fasttts","--report","$PWD\dist\reports\provision-windows.json" -Wait -PassThru -NoNewWindow
           Get-Content dist/reports/provision-windows.json
           if ($p.ExitCode -ne 0) { Get-Content "$env:LOCALAPPDATA\CapyTranslate\logs\cicada.log" -Tail 80; exit 1 }
           Get-ChildItem "$env:LOCALAPPDATA\CapyTranslate" | Format-Table Name
@@ -102,8 +102,6 @@ jobs:
       - name: Self-test, both directions, 2x START/STOP (real engine, CPU)
         shell: pwsh
         timeout-minutes: 70
-        env:
-          CICADA_FORCE_NEURAL_TTS: "1"
         run: |
           $exe = "$env:LOCALAPPDATA\Programs\CapyTranslate\CapyTranslate.exe"
           $a = "engine/cicada_engine/assets"

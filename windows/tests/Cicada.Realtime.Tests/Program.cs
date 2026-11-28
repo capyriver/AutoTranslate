@@ -28,10 +28,10 @@ await Test("config: defaults and round trip", async () =>
 {
     var dir = Tmp(); var p = Path.Combine(dir, "settings.json");
     var c = AppConfig.Load(p);
-    Assert(c.MyLanguage == "ru" && c.TheirLanguage == "en" && c.Mode == PerformanceMode.Balanced && !c.Telemetry, "defaults");
-    c.Mode = PerformanceMode.UltraFast; c.OriginalVolume = 0.2; c.Save(p);
+    Assert(c.MyLanguage == "ru" && c.TheirLanguage == "en" && c.Mode == PerformanceMode.UltraFast && !c.Telemetry, "defaults");
+    c.Mode = PerformanceMode.MaxQuality; c.OriginalVolume = 0.2; c.Save(p);
     var d = AppConfig.Load(p);
-    Assert(d.Mode == PerformanceMode.UltraFast && Math.Abs(d.OriginalVolume - 0.2) < 1e-9, "round trip");
+    Assert(d.Mode == PerformanceMode.MaxQuality && Math.Abs(d.OriginalVolume - 0.2) < 1e-9, "round trip");
     await Task.CompletedTask;
 });
 
@@ -44,7 +44,7 @@ await Test("config: invalid values repaired, corrupt file survives", async () =>
     Assert(c.LoadProblem?.Contains("repaired") == true, "reported");
     File.WriteAllText(p, "{ not json");
     var d = AppConfig.Load(p);
-    Assert(d.Mode == PerformanceMode.Balanced && File.Exists(Path.Combine(dir, "settings.bad.json")), "corrupt kept aside");
+    Assert(d.Mode == PerformanceMode.UltraFast && File.Exists(Path.Combine(dir, "settings.bad.json")), "corrupt kept aside");
     await Task.CompletedTask;
 });
 

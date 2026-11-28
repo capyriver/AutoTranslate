@@ -22,5 +22,7 @@ python-multipart==0.0.20
 psutil==7.1.0
 nvidia-ml-py==13.580.82
 huggingface-hub==0.35.3
+# Fast voice: Piper (VITS ONNX; the package is GPL-3.0, the voices MIT) + OpenVoice converter (vendored, MIT)
+piper-tts==1.8.0
 # ctranslate2 4.6 imports pkg_resources (removed in setuptools 81)
 setuptools==80.9.0

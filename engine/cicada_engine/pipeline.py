@@ -35,7 +35,7 @@ class ModeConfig:
 
 
 MODES = {
-    "ultra_fast": ModeConfig("ultra_fast", 0.30, 1, 4, 4, "xvec"),
+    "ultra_fast": ModeConfig("ultra_fast", 0.25, 1, 3, 3, "xvec"),
     "balanced": ModeConfig("balanced", 0.45, 2, 6, 5, "icl"),
     "max_quality": ModeConfig("max_quality", 0.70, 5, 8, 7, "icl"),
 }
@@ -98,7 +98,8 @@ class DirectionPipeline:
         self.speak = speak
         self.base_speed = min(1.35, max(0.75, speed))      # the user's chosen voice speed
         self.pitch = min(4.0, max(-4.0, pitch))            # semitones
-        self.vad = vad or StreamingVad()
+        # ULTRA FAST ends an utterance after a shorter pause (250 ms instead of 380 ms).
+        self.vad = vad or (StreamingVad(hangover_ms=250, min_speech_ms=120) if self.mode.name == "ultra_fast" else StreamingVad())
         self.context_mt = translator.uses_context(src, tgt) if hasattr(translator, "uses_context") else False
         self.agree = self._agreement()
         self.lock = threading.RLock()

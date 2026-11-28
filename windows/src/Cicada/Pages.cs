@@ -109,6 +109,12 @@ sealed class VoiceStudioPage : Grid, IDisposable
         recordBtn.Click += ToggleRecord;
         var import = new Btn(S.T("voice.import"), "secondary", "upload");
         import.Click += Import;
+        var listen = new Btn(S.Language == "en" ? "Listen" : "Прослушать запись", "secondary", "play");
+        listen.Click += () =>
+        {
+            if (clip is { Length: > 0 }) Player.Play(clip, 16000, svc.Config.HeadphonesId);
+            else status.Text = S.Language == "en" ? "Record or import your voice first." : "Сначала запишите или импортируйте голос.";
+        };
         var create = new Btn(S.T("voice.create"), "secondary", "check");
         create.Click += Create;
         var passage = svc.Config.MyLanguage == "ru"
@@ -119,7 +125,7 @@ sealed class VoiceStudioPage : Grid, IDisposable
                 Ui.Text(S.T("voice.passage"), 12, "Text2"),
                 Ui.Text(passage, 14, "Text", wrap: TextWrapping.Wrap),
                 wave, recInfo,
-                Ui.Row(8, recordBtn, import),
+                Ui.Row(8, recordBtn, listen, import),
                 PageKit.Field(S.T("voice.profiles"), nameBox),
                 consent,
                 create,

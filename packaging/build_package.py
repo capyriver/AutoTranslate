@@ -35,6 +35,10 @@ HF_MODELS = [
     ("Systran/faster-whisper-small", None, "models/asr/whisper-small", "asr-cpu", False),
     ("unsloth/Qwen3-4B-Instruct-2507-GGUF", ["Qwen3-4B-Instruct-2507-Q4_K_M.gguf"], "models/llm", "llm", False),
     ("Qwen/Qwen3-TTS-12Hz-0.6B-Base", None, "models/tts/Qwen3-TTS-12Hz-0.6B-Base", "tts", False),
+    ("rhasspy/piper-voices", [f"{l}/{c}/{n}/medium/{c}-{n}-medium.onnx{ext}" for l, c, n in
+        (("ru", "ru_RU", "denis"), ("ru", "ru_RU", "irina"), ("en", "en_US", "ryan"), ("en", "en_US", "lessac")) for ext in ("", ".json")],
+     "models/tts/piper", "fasttts", False),
+    ("myshell-ai/OpenVoiceV2", ["converter/checkpoint.pth", "converter/config.json"], "models/tts/openvoice", "fasttts", False),
     ("Helsinki-NLP/opus-mt-ru-en", ["config.json", "pytorch_model.bin", "source.spm", "target.spm", "vocab.json", "tokenizer_config.json", "generation_config.json"], "models/mt-src/opus-mt-ru-en", "mt-src", False),
     ("Helsinki-NLP/opus-mt-en-ru", ["config.json", "pytorch_model.bin", "source.spm", "target.spm", "vocab.json", "tokenizer_config.json", "generation_config.json"], "models/mt-src/opus-mt-en-ru", "mt-src", False),
 ]
@@ -42,7 +46,7 @@ SKIP_SUFFIXES = (".md", ".gitattributes", ".png", ".jpg")
 LLAMA_ASSETS = ("-bin-win-cuda-12.4-x64.zip", "cudart-llama-bin-win-cuda-12.4-x64.zip")
 LICENSES = {
     "python": "PSF-2.0", "asr": "MIT (Whisper)", "asr-cpu": "MIT (Whisper)", "llm": "Apache-2.0 (Qwen3)",
-    "tts": "Apache-2.0 (Qwen3-TTS)", "mt-src": "CC-BY-4.0 (OPUS-MT)", "mt": "CC-BY-4.0 (OPUS-MT)", "llama": "MIT (llama.cpp)",
+    "tts": "Apache-2.0 (Qwen3-TTS)", "fasttts": "MIT (Piper voices, OpenVoice V2)", "mt-src": "CC-BY-4.0 (OPUS-MT)", "mt": "CC-BY-4.0 (OPUS-MT)", "llama": "MIT (llama.cpp)",
 }
 
 

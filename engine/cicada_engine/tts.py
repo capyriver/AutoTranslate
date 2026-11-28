@@ -162,10 +162,13 @@ class QwenTTS:
         return float(np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b) + 1e-9))
 
     def save_voice(self, voice: Voice, path: str) -> None:
-        self.torch.save({"id": voice.id, "prompt": voice.prompt, "mode": voice.mode, "seconds": voice.seconds}, path)
+        self.torch.save({"id": voice.id, "prompt": voice.prompt, "mode": voice.mode, "seconds": voice.seconds,
+                         "engine": self.name}, path)
 
-    def load_voice(self, path: str) -> Voice:
+    def load_voice(self, path: str) -> Voice | None:
         d = self.torch.load(path, map_location=self.device, weights_only=False)
+        if d.get("engine", self.name) != self.name:
+            return None   # made by another synthesizer: VoiceBank rebuilds it from the reference
         return Voice(d["id"], d["prompt"], d["mode"], d["seconds"], self._xvec_variant(d["prompt"]))
 
 
@@ -190,43 +193,68 @@ class VoiceBank:
         self.voices: dict[str, Voice] = {}
         self.lock = threading.Lock()
 
+    def _path(self, voice_id: str, ext: str) -> str:
+        return os.path.join(self.folder, f"{safe_id(voice_id)}{ext}")
+
     def get(self, voice_id: str) -> Voice | None:
         with self.lock:
             if voice_id in self.voices:
                 return self.voices[voice_id]
-        p = os.path.join(self.folder, f"{safe_id(voice_id)}.pt")
+        p = self._path(voice_id, ".pt")
+        v = None
         if os.path.exists(p) and hasattr(self.tts, "load_voice"):
-            v = self.tts.load_voice(p)
+            try:
+                v = self.tts.load_voice(p)
+            except Exception:  # noqa: BLE001 - unreadable or from another engine version
+                v = None
+        if v is None and os.path.exists(self._path(voice_id, ".wav")) and hasattr(self.tts, "make_voice"):
+            # The profile was made for another synthesizer (e.g. Qwen3-TTS vs the fast voice):
+            # rebuild it from the consented reference recording kept next to it.
+            from . import audio as _audio
+            wav, sr = _audio.read_wav(self._path(voice_id, ".wav"))
+            tp = self._path(voice_id, ".txt")
+            transcript = open(tp, encoding="utf-8").read().strip() if os.path.exists(tp) else None
+            v = self.create(voice_id, wav, sr, transcript, persist=True)
+        if v is not None:
             with self.lock:
                 self.voices[voice_id] = v
-            return v
-        return None
+        return v
 
-    def create(self, voice_id: str, wav: np.ndarray, rate: int, transcript: str | None, persist: bool = True) -> Voice:
+    def create(self, voice_id: str, wav: np.ndarray, rate: int, transcript: str | None, persist: bool = True,
+               keep_reference: bool = False) -> Voice:
         t0 = time.perf_counter()
         v = self.tts.make_voice(wav, rate, transcript, voice_id)
         with self.lock:
             self.voices[voice_id] = v
         if persist and hasattr(self.tts, "save_voice") and v.prompt is not None:
-            self.tts.save_voice(v, os.path.join(self.folder, f"{safe_id(voice_id)}.pt"))
+            self.tts.save_voice(v, self._path(voice_id, ".pt"))
+        if keep_reference:
+            from . import audio as _audio
+            with open(self._path(voice_id, ".wav"), "wb") as f:
+                f.write(_audio.wav_bytes(wav, rate))
+            if transcript:
+                with open(self._path(voice_id, ".txt"), "w", encoding="utf-8") as f:
+                    f.write(transcript)
         v.build_seconds = time.perf_counter() - t0  # type: ignore[attr-defined]
         return v
 
     def delete(self, voice_id: str) -> bool:
         with self.lock:
             self.voices.pop(voice_id, None)
-        p = os.path.join(self.folder, f"{safe_id(voice_id)}.pt")
-        if os.path.exists(p):
-            os.remove(p)
-            return True
-        return False
+        found = False
+        for ext in (".pt", ".wav", ".txt"):
+            p = self._path(voice_id, ext)
+            if os.path.exists(p):
+                os.remove(p)
+                found = True
+        return found
 
     def delete_all(self) -> int:
         n = 0
         with self.lock:
             self.voices.clear()
         for f in os.listdir(self.folder):
-            if f.endswith(".pt"):
+            if f.endswith((".pt", ".wav", ".txt")):
                 os.remove(os.path.join(self.folder, f))
                 n += 1
         return n

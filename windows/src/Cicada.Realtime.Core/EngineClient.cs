@@ -107,9 +107,21 @@ public sealed class EngineClient : IDisposable
     public void Dispose() => http.Dispose();
 }
 
-public sealed class EngineHttpException(int status, string body) : Exception($"engine HTTP {status}: {body}")
+public sealed class EngineHttpException(int status, string body) : Exception(Explain(status, body))
 {
     public int Status { get; } = status;
+
+    static string Explain(int status, string body)
+    {
+        try
+        {
+            var j = JsonNode.Parse(body);
+            var msg = j?["error"]?.ToString() ?? j?["detail"]?.ToString();
+            if (!string.IsNullOrWhiteSpace(msg)) return msg;
+        }
+        catch { }
+        return $"engine HTTP {status}: {body}";
+    }
 }
 
 /// One direction's websocket: 16 kHz PCM16 up, JSON events and 24 kHz PCM16 down.

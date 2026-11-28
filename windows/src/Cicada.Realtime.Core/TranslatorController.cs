@@ -329,7 +329,9 @@ public sealed class TranslatorController
                     }
                     break;
                 case "audio_end":
-                    audio.MarkEnd(); break;
+                    audio.MarkEnd();
+                    if (dir == "out") MonitorAudio.MarkEnd();
+                    break;
                 case "speak_text":
                     SpeakText?.Invoke(dir, e["lang"]?.ToString() ?? "", e["text"]?.ToString() ?? ""); break;
             }

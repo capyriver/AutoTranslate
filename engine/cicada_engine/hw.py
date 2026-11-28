@@ -141,8 +141,8 @@ def plan(mode: str, vram_mb: float | None, cuda: bool) -> dict:
         # without a GPU the Windows voice speaks unless explicitly forced (tests, patient users).
         neural = os.environ.get("CICADA_FORCE_NEURAL_TTS") == "1"
         return {"asr": "whisper-small", "asr_device": "cpu", "mt": "opus-mt", "llm": None,
-                "tts_device": "cpu" if neural else "system",
-                "note": "No CUDA GPU: CPU models; translation by opus-mt; " + ("neural TTS on CPU (slow)" if neural else "Windows voice")}
+                "tts_device": "cpu" if neural else "system", "tts": "qwen" if neural else "fast", "fast_device": "cpu",
+                "note": "No CUDA GPU: CPU models; translation by opus-mt; " + ("Qwen3-TTS on CPU (slow)" if neural else "fast cloned voice (Piper + OpenVoice) on CPU")}
     budget = vram_mb * 0.9 - VRAM_MB["cuda-context"]
     asr = "whisper-large-v3-turbo"
     llm = None if mode == "ultra_fast" else "qwen3-4b"
@@ -156,11 +156,18 @@ def plan(mode: str, vram_mb: float | None, cuda: bool) -> dict:
     if need > budget:
         asr = "whisper-medium"
         need += VRAM_MB["whisper-medium:int8_float16"] - VRAM_MB["whisper-large-v3-turbo:int8_float16"]
-    tts_device = "cuda" if need <= budget else "cpu"
-    if tts_device == "cpu":
-        tts_device = "system"   # CPU cloning is ~5x slower than real time: the Windows voice speaks instead
+    # ULTRA FAST speaks with the fast voice (Piper + OpenVoice, ~0.2 GB); the others use Qwen3-TTS
+    # when it fits, else the fast voice (never the slow CPU Qwen path).
+    if mode == "ultra_fast":
+        need += 200 - VRAM_MB["qwen3-tts-0.6b:fp16"]
+        tts, tts_device = "fast", "cuda"
+    else:
+        tts = "qwen" if need <= budget else "fast"
+        tts_device = "cuda" if need <= budget else "system"
+    fast_device = "cuda" if need <= budget else "cpu"
     return {"asr": asr, "asr_device": "cuda", "mt": "llm" if llm else "opus-mt", "llm": llm,
-            "tts_device": tts_device, "vram_planned_mb": int(need), "vram_budget_mb": int(budget)}
+            "tts_device": tts_device, "tts": tts, "fast_device": fast_device,
+            "vram_planned_mb": int(need), "vram_budget_mb": int(budget)}
 
 
 def recommend_mode(info: dict, bench: dict | None = None) -> str:

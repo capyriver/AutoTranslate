@@ -33,6 +33,9 @@ listed here, and each file is verified by SHA-256 before use.
 | Whisper large-v3-turbo / small (CTranslate2 conversions) | MIT (OpenAI Whisper weights) | https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo, https://huggingface.co/Systran/faster-whisper-small |
 | Qwen3-4B-Instruct-2507 (GGUF Q4_K_M) | Apache-2.0 | https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF (base: Qwen/Qwen3-4B-Instruct-2507) |
 | Qwen3-TTS-12Hz-0.6B-Base | Apache-2.0 | https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base |
+| Piper TTS (`piper-tts` 1.8.0, includes espeak-ng data) | GPL-3.0-or-later (installed as a separate package; Apache-2.0 code may be combined with GPLv3) | https://github.com/OHF-Voice/piper1-gpl |
+| Piper voices ru_RU-denis/irina, en_US-ryan/lessac (medium) | MIT | https://huggingface.co/rhasspy/piper-voices |
+| OpenVoice V2 tone-colour converter (checkpoint; model code vendored in `engine/cicada_engine/vc`, `LICENSE-OpenVoice`) | MIT © MyShell.ai | https://github.com/myshell-ai/OpenVoice, https://huggingface.co/myshell-ai/OpenVoiceV2 |
 | OPUS-MT ru-en / en-ru (converted to CTranslate2 int8) | CC BY 4.0 — Helsinki-NLP, Tiedemann & Thottingal, "OPUS-MT — Building open translation services for the World", EAMT 2020 | https://huggingface.co/Helsinki-NLP |
 
 ## Not redistributed

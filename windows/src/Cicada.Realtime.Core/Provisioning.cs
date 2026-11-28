@@ -45,8 +45,8 @@ public sealed record InstallCheck(bool RuntimeOk, bool EngineOk, IReadOnlyList<s
 public static class InstallProfiles
 {
     // GPU keeps the small CPU recognizer too: it is the fallback if CUDA runs out of memory.
-    public static readonly string[] Cpu = ["core", "mt-src", "mt", "asr-cpu"];
-    public static readonly string[] Gpu = ["core", "mt-src", "mt", "asr-cpu", "asr", "llm", "tts", "llama"];
+    public static readonly string[] Cpu = ["core", "mt-src", "mt", "asr-cpu", "fasttts"];
+    public static readonly string[] Gpu = ["core", "mt-src", "mt", "asr-cpu", "fasttts", "asr", "llm", "tts", "llama"];
     public static string[] Groups(string profile) => profile == "gpu" ? Gpu : Cpu;
 
     public static List<Component> Select(Manifest m, string profile)
@@ -62,7 +62,7 @@ public static class InstallProfiles
         {
             "core" => c.Kind == "zip" ? "python" : "runtime",
             "asr" => "asr-turbo", "asr-cpu" => "asr-small", "mt-src" or "mt" => "opus-mt",
-            "llm" => "llm", "tts" => "tts", "llama" => "llama", _ => c.Group,
+            "llm" => "llm", "tts" => "tts", "llama" => "llama", "fasttts" => "fasttts", _ => c.Group,
         };
         return comps.GroupBy(Key).Select(g => (g.Key, g.Sum(c => c.Size))).ToList();
     }
@@ -86,7 +86,12 @@ public sealed class Provisioner(AppPaths paths, Action<string>? log = null)
         if (!asr.Any(a => File.Exists(Path.Combine(m, "asr", a, "model.bin")))) missing.Add("asr/whisper-large-v3-turbo");
         foreach (var p in new[] { "opus-mt-ru-en", "opus-mt-en-ru" })
             if (!File.Exists(Path.Combine(m, "mt", p, "model.bin"))) missing.Add("mt/" + p);
-        if (!File.Exists(Path.Combine(m, "tts", "Qwen3-TTS-12Hz-0.6B-Base", "model.safetensors"))) notes.Add("tts missing: Windows voice will speak");
+        // The fast voice is what ULTRA FAST (the default) speaks with: required for it.
+        if (!File.Exists(Path.Combine(m, "tts", "openvoice", "converter", "checkpoint.pth")) || !Directory.Exists(Path.Combine(m, "tts", "piper")))
+        {
+            if (mode == PerformanceMode.UltraFast) missing.Add("tts/fast-voice"); else notes.Add("fast voice missing");
+        }
+        if (!File.Exists(Path.Combine(m, "tts", "Qwen3-TTS-12Hz-0.6B-Base", "model.safetensors"))) notes.Add("Qwen3-TTS missing: the fast voice speaks");
         if (mode != PerformanceMode.UltraFast && !File.Exists(Path.Combine(m, "llm", "Qwen3-4B-Instruct-2507-Q4_K_M.gguf"))) notes.Add("llm missing: opus-mt will translate");
         return new InstallCheck(rt, eng, missing, notes);
     }

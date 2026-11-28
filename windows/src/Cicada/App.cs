@@ -97,6 +97,7 @@ sealed class Services
         var buf = dir == "out" ? Controller.OutgoingAudio : Controller.IncomingAudio;
         buf.Push(pcm);
         buf.MarkEnd();
+        if (dir == "out" && Config.MonitorMyTranslation) { Controller.MonitorAudio.Push(pcm); Controller.MonitorAudio.MarkEnd(); }
     }
 }
 

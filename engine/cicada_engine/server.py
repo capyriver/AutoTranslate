@@ -45,6 +45,14 @@ def create_app(rt: Runtime, token: str, on_shutdown=None) -> FastAPI:
                 return JSONResponse({"error": e.detail}, status_code=e.status_code)
         return await call_next(request)
 
+    from fastapi import Request as _Req
+    from fastapi.exceptions import HTTPException as _HE
+
+    @app.exception_handler(Exception)
+    async def any_error(request: _Req, exc: Exception):
+        # Never a bare "Internal Server Error": the app shows this text to the user.
+        return JSONResponse({"error": f"{type(exc).__name__}: {exc}".splitlines()[0][:400]}, status_code=500)
+
     def need_ready():
         if rt.state != "ready":
             raise HTTPException(503, f"engine is {rt.state}")
@@ -159,7 +167,7 @@ def create_app(rt: Runtime, token: str, on_shutdown=None) -> FastAPI:
     @app.get("/v1/voices")
     async def voices():
         folder = os.path.join(rt.data_dir, "voices")
-        ids = sorted(f[:-3] for f in os.listdir(folder) if f.endswith(".pt")) if os.path.isdir(folder) else []
+        ids = sorted({f.rsplit(".", 1)[0] for f in os.listdir(folder) if f.endswith((".pt", ".wav"))}) if os.path.isdir(folder) else []
         return {"voices": ids}
 
     @app.post("/v1/voices")
@@ -172,7 +180,9 @@ def create_app(rt: Runtime, token: str, on_shutdown=None) -> FastAPI:
         if not transcript:
             r = await asyncio.to_thread(rt.asr.transcribe, x16, None, None, 2)
             transcript = r.text
-        v = await asyncio.to_thread(rt.voices.create, id, x16, 16000, transcript or None, True)
+        if getattr(rt.tts, "name", "") == "system":
+            raise HTTPException(409, "voice cloning is unavailable: no neural voice is loaded (the Windows voice is speaking)")
+        v = await asyncio.to_thread(rt.voices.create, id, x16, 16000, transcript or None, True, True)
         return {"id": id, "mode": v.mode, "seconds": round(v.seconds, 1), "transcript": transcript,
                 "build_ms": round(getattr(v, "build_seconds", 0) * 1000)}
 

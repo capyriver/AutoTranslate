@@ -65,6 +65,9 @@ sealed class InstallWindow : Window
         };
         ShowChoice();
         _ = Task.Run(DetectGpu);
+        // Already chose CPU/GPU earlier (an update added components): fetch only what's missing, no new choice.
+        if (!preview && svc.Config.InstallProfile is { } chosen && manifest is not null)
+            Loaded += (_, _) => Start(chosen, InstallProfiles.Select(manifest, chosen));
         if (preview && previewProgress && manifest is not null) Loaded += (_, _) => Start("gpu", InstallProfiles.Select(manifest, "gpu"));
     }
 
@@ -135,15 +138,15 @@ sealed class InstallWindow : Window
             L("Работает на любом ПК", "Works on any PC"),
             [L("Распознавание: Whisper small", "Recognition: Whisper small"),
              L("Перевод: OPUS-MT (быстрый, дословный)", "Translation: OPUS-MT (fast, literal)"),
-             L("Голос: системный голос Windows", "Voice: Windows' own voice"),
+             L("Голос: быстрое клонирование вашего голоса", "Voice: fast cloning of your voice"),
              L("Задержка: несколько секунд", "Latency: a few seconds")],
             recommended: !gpuFits, enabled: true);
         var gpuHw = hasGpu ? $"{gpuName} · {gpuVramMb / 1024:F0} GB" : L("Видеокарта NVIDIA не найдена", "No NVIDIA GPU found");
         var gpu = Card("gpu", "gpu", L("Видеокарта (GPU)", "Graphics card (GPU)"), gpuHw,
             [L("Распознавание: Whisper large-v3-turbo", "Recognition: Whisper large-v3-turbo"),
              L("Перевод: Qwen3-4B + OPUS-MT", "Translation: Qwen3-4B + OPUS-MT"),
-             L("Голос: клонирование вашего голоса и голоса собеседника", "Voice: your cloned voice and theirs"),
-             L("Задержка: около секунды (зависит от видеокарты)", "Latency: about a second (depends on the GPU)")],
+             L("Голос: ваш и собеседника, быстрое клонирование + Qwen3-TTS", "Voice: yours and theirs, fast cloning + Qwen3-TTS"),
+             L("Задержка: меньше секунды после паузы (зависит от видеокарты)", "Latency: under a second after a pause (depends on the GPU)")],
             recommended: gpuFits, enabled: hasGpu || preview);
         var cards = new Grid();
         cards.ColumnDefinitions.Add(new ColumnDefinition());
@@ -230,6 +233,7 @@ sealed class InstallWindow : Window
         "llm" => "Qwen3-4B-Instruct (Q4_K_M)",
         "tts" => L("Qwen3-TTS — клонирование голоса", "Qwen3-TTS — voice cloning"),
         "llama" => "llama.cpp (CUDA)",
+        "fasttts" => L("Быстрый голос (Piper + OpenVoice)", "Fast voice (Piper + OpenVoice)"),
         _ => key,
     };
 
@@ -273,7 +277,7 @@ sealed class InstallWindow : Window
         if (!preview)
         {
             svc.Config.InstallProfile = profile;
-            svc.Config.Mode = profile == "gpu" ? PerformanceMode.Balanced : PerformanceMode.UltraFast;
+            svc.Config.Mode = PerformanceMode.UltraFast;
             svc.Save();
         }
         BuildProgressPage();

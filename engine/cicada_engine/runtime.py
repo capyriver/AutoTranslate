@@ -226,28 +226,49 @@ class Runtime:
             except Exception:
                 p.kill()
 
+    def _load_fast_tts(self, device: str) -> bool:
+        from .fasttts import FastTTS
+        piper, conv = self.p("tts", "piper"), self.p("tts", "openvoice", "converter")
+        if not (os.path.isdir(piper) and os.path.exists(os.path.join(conv, "checkpoint.pth"))):
+            self._step("tts", "skip", "fast voice (Piper + OpenVoice) not installed")
+            return False
+        try:
+            self._step("tts", "loading", f"fast voice (Piper + OpenVoice) on {device}")
+            self.tts = FastTTS(piper, conv, device="cuda:0" if device == "cuda" else "cpu")
+            self._step("tts", "done", f"fast voice ({device})")
+            return True
+        except Exception as e:  # noqa: BLE001
+            self._step("tts", "error", f"fast voice: {e}")
+            if device == "cuda" and not is_cuda_fault(e):
+                return self._load_fast_tts("cpu")
+            return False
+
     def _load_tts(self) -> None:
+        plan = self.plan
+        # Safe GPU mode (after a CUDA fault) and CPU-only machines: the fast voice runs on the CPU
+        # faster than real time, so they still get a cloned voice instead of Windows' one.
+        if self.safe_gpu or plan.get("tts") == "fast" or plan.get("tts_device") == "system":
+            device = "cpu" if self.safe_gpu or plan.get("asr_device") != "cuda" else plan.get("fast_device", "cpu")
+            if self._load_fast_tts(device):
+                return
+            self._step("tts", "skip", "the Windows voice speaks")
+            self.tts = SilentFallbackTTS()
+            return
         path = self.p("tts", "Qwen3-TTS-12Hz-0.6B-Base")
-        if self.plan.get("tts_device") == "system":
-            self._step("tts", "skip", "no CUDA GPU: the Windows voice speaks (neural cloning would lag far behind)")
-            self.tts = SilentFallbackTTS()
-            return
         if not os.path.isdir(path):
-            self._step("tts", "skip", "Qwen3-TTS not installed: Windows voice will speak")
-            self.tts = SilentFallbackTTS()
+            if not self._load_fast_tts(plan.get("fast_device", "cpu")):
+                self.tts = SilentFallbackTTS()
             return
-        device = "cuda:0" if self.plan.get("tts_device") == "cuda" else "cpu"
+        device = "cuda:0" if plan.get("tts_device") == "cuda" else "cpu"
         try:
             self._step("tts", "loading", f"Qwen3-TTS on {device}")
             self.tts = QwenTTS(path, device=device)
             self._step("tts", "done", f"Qwen3-TTS ({device})")
         except Exception as e:  # noqa: BLE001
             self._step("tts", "error", str(e))
-            if device != "cpu" and is_oom(e):
+            if is_oom(e):
                 self._free_cuda()
-                self.tts = QwenTTS(path, device="cpu")
-                self._step("tts", "done", "Qwen3-TTS (cpu, after CUDA out of memory)")
-            else:
+            if not self._load_fast_tts("cpu"):
                 self.tts = SilentFallbackTTS()
 
     def _warmup(self) -> None:
@@ -269,7 +290,7 @@ class Runtime:
             self._drop_llm()
         finally:
             self.translator.reset("warmup")
-        if isinstance(self.tts, QwenTTS):
+        if not isinstance(self.tts, SilentFallbackTTS):
             t2 = time.perf_counter()
             try:
                 # Any voice works for warm-up: a short synthetic vowel-like tone gives an x-vector.
