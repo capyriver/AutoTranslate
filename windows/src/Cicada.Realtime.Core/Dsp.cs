@@ -177,3 +177,62 @@ public static class Limiter
         return MathF.Sign(v) * (0.8f + 0.18f * MathF.Tanh(over / 0.18f));
     }
 }
+
+/// Converts the app's mono stream (e.g. 24 kHz) into a render device's own mix format (any rate,
+/// any channel count, float32 or 16/24/32-bit integer), so playback never depends on Windows'
+/// automatic format conversion. Pulls the source in 10 ms blocks; adds at most 10 ms of latency.
+public sealed class DeviceFormatter
+{
+    readonly int srcRate, channels, bytesPerSample;
+    readonly bool isFloat;
+    readonly Resampler resampler;
+    readonly float[] block;
+    float[] pending = new float[4096];
+    int pendingCount;
+
+    public int DeviceRate { get; }
+    public int BytesPerFrame => channels * bytesPerSample;
+
+    public DeviceFormatter(int srcRate, int deviceRate, int channels, bool isFloat, int bytesPerSample)
+    {
+        if (channels < 1 || bytesPerSample is not (2 or 3 or 4) || (isFloat && bytesPerSample != 4))
+            throw new ArgumentException($"unsupported device format: {channels} ch, {bytesPerSample * 8} bit, float={isFloat}");
+        this.srcRate = srcRate; DeviceRate = deviceRate; this.channels = channels; this.isFloat = isFloat; this.bytesPerSample = bytesPerSample;
+        resampler = new Resampler(srcRate, deviceRate);
+        block = new float[Math.Max(1, srcRate / 100)];
+    }
+
+    /// Fills `frames` device frames into `dst` (frames * BytesPerFrame bytes). `read` fills a mono
+    /// source block (silence when nothing is queued). Returns true if any source block had sound.
+    public bool Fill(Func<float[], bool> read, int frames, Span<byte> dst)
+    {
+        bool any = false;
+        while (pendingCount < frames)
+        {
+            any |= read(block);
+            var r = resampler.Process(block);
+            if (pendingCount + r.Length > pending.Length) Array.Resize(ref pending, (pendingCount + r.Length) * 2);
+            r.CopyTo(pending, pendingCount);
+            pendingCount += r.Length;
+        }
+        int o = 0;
+        for (int i = 0; i < frames; i++)
+        {
+            float v = Math.Clamp(pending[i], -1f, 1f);
+            for (int c = 0; c < channels; c++, o += bytesPerSample)
+            {
+                if (isFloat) BitConverter.TryWriteBytes(dst.Slice(o, 4), v);
+                else if (bytesPerSample == 2) BitConverter.TryWriteBytes(dst.Slice(o, 2), (short)Math.Round(v * 32767f));
+                else if (bytesPerSample == 4) BitConverter.TryWriteBytes(dst.Slice(o, 4), (int)Math.Round(v * 2147483647.0));
+                else
+                {
+                    int s = (int)Math.Round(v * 8388607f);
+                    dst[o] = (byte)s; dst[o + 1] = (byte)(s >> 8); dst[o + 2] = (byte)(s >> 16);
+                }
+            }
+        }
+        pendingCount -= frames;
+        Array.Copy(pending, frames, pending, 0, pendingCount);
+        return any;
+    }
+}

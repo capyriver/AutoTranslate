@@ -113,13 +113,22 @@ static class Player
     static DeviceRender? current;
     static JitterBuffer? buffer;
 
-    public static void Play(short[] pcm, int rate, string? deviceId = null)
+    /// `status` gets "▶ device · format" once the device is open, or the error if it can't play.
+    public static void Play(short[] pcm, int rate, string? deviceId = null, Action<string>? status = null)
     {
         Stop();
         buffer = new JitterBuffer(rate);
         buffer.Push(pcm);
         buffer.MarkEnd();
         current = new DeviceRender(deviceId, buffer, "preview");
+        var r = current;
+        if (status is not null)
+        {
+            var ui = System.Windows.Application.Current?.Dispatcher;
+            void Post(string m) { if (ui is null) status(m); else ui.BeginInvoke(() => status(m)); }
+            r.Opened += () => Post($"▶ {r.Name} · {r.Format}");
+            r.Failed += e => Post((Strings.Language == "ru" ? "Не удалось воспроизвести: " : "Playback failed: ") + e);
+        }
         current.Start();
         var b = buffer; var c = current;
         _ = Task.Run(async () =>

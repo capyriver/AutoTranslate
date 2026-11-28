@@ -112,7 +112,7 @@ sealed class VoiceStudioPage : Grid, IDisposable
         var listen = new Btn(S.Language == "en" ? "Listen" : "Прослушать запись", "secondary", "play");
         listen.Click += () =>
         {
-            if (clip is { Length: > 0 }) Player.Play(clip, 16000, svc.Config.HeadphonesId);
+            if (clip is { Length: > 0 }) Player.Play(clip, 16000, svc.Config.HeadphonesId, m => status.Text = m);
             else status.Text = S.Language == "en" ? "Record or import your voice first." : "Сначала запишите или импортируйте голос.";
         };
         var create = new Btn(S.T("voice.create"), "secondary", "check");
@@ -306,9 +306,10 @@ sealed class DevicesPage : Grid, IDisposable
         appSel.Changed += v => { cfg.RemoteApp = string.IsNullOrEmpty(v) ? null : v; svc.Save(); };
 
         var testPhones = new Btn(S.T("dev.test"), "secondary", "play");
-        testPhones.Click += () => Player.Play(Player.Tone(), 24000, cfg.HeadphonesId);
+        var phonesStatus = Ui.Text("", 12, "Text3", wrap: TextWrapping.Wrap);
+        testPhones.Click += () => { phonesStatus.Text = "…"; Player.Play(Player.Tone(), 24000, cfg.HeadphonesId, m => phonesStatus.Text = m); };
         var testCable = new Btn(S.T("dev.test"), "secondary", "play");
-        testCable.Click += () => { if (svc.Platform.VirtualMic() is { } c) Player.Play(Player.Tone(0.8, 440), 24000, cfg.VirtualMicId ?? c.Id); };
+        testCable.Click += () => { if (svc.Platform.VirtualMic() is { } c) Player.Play(Player.Tone(0.8, 440), 24000, cfg.VirtualMicId ?? c.Id, m => cableStatus.Text = m); };
         var install = new Btn(S.T("dev.install_cable"), "primary", "upload");
         install.Click += async () =>
         {
@@ -329,7 +330,7 @@ sealed class DevicesPage : Grid, IDisposable
 
         var left = Ui.Col(0,
             PageKit.Section(S.T("dev.mic"), micSel, Ui.Text(S.Language == "ru" ? "Уровень входа" : "Input level", 12, "Text3"), micMeter),
-            PageKit.Section(S.T("dev.headphones"), phonesSel, testPhones, trans),
+            PageKit.Section(S.T("dev.headphones"), phonesSel, testPhones, phonesStatus, trans),
             PageKit.Section(S.T("dev.app"), appSel, Ui.Text(S.Language == "ru" ? "Уровень звука собеседника" : "Remote level", 12, "Text3"), appMeter, orig));
         var right = Ui.Col(0,
             PageKit.Section(S.T("dev.vmic"), cableSel, cableStatus, Ui.Row(8, install, testCable), outVol,

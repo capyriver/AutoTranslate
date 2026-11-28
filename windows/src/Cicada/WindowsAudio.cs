@@ -478,6 +478,50 @@ sealed class DeviceRender(string? deviceId, JitterBuffer source, string label) :
     public void Stop() { running = false; thread?.Join(1500); }
     public void Dispose() => Stop();
 
+    public string? Format { get; private set; }
+    public string? Error { get; private set; }
+    public event Action? Opened;
+
+    /// Opens the device in its own mix format (what every audio app uses; we convert), and only if
+    /// the driver refuses that, in 16-bit mono with Windows' automatic conversion.
+    (IAudioClient2 client, DeviceFormatter? fmt) Open(string id)
+    {
+        var client = Endpoints.Client(id);
+        try
+        {
+            Marshal.ThrowExceptionForHR(client.GetMixFormat(out var mix));
+            try
+            {
+                int tag = Marshal.ReadInt16(mix, 0) & 0xFFFF, ch = Marshal.ReadInt16(mix, 2), rate = Marshal.ReadInt32(mix, 4);
+                int align = Marshal.ReadInt16(mix, 12), bits = Marshal.ReadInt16(mix, 14);
+                bool isFloat = tag == 3;
+                if (tag == 0xFFFE)
+                {
+                    var b = new byte[16]; Marshal.Copy(mix + 24, b, 0, 16);
+                    isFloat = new Guid(b) == new Guid("00000003-0000-0010-8000-00aa00389b71");
+                }
+                var fmt = new DeviceFormatter(source.Rate, rate, ch, isFloat, align / Math.Max(1, ch));
+                int hr = client.Initialize(0, Endpoints.EventCallback, 300_000 /* 30 ms */, 0, mix, IntPtr.Zero);
+                Marshal.ThrowExceptionForHR(hr);
+                Format = $"{rate} Hz, {ch} ch, {(isFloat ? "float" : "int")}{bits}";
+                return (client, fmt);
+            }
+            finally { Marshal.FreeCoTaskMem(mix); }
+        }
+        catch (Exception e)
+        {
+            Log.Write($"render {label}: mix format failed 0x{e.HResult:X8} {e.Message}; trying 16-bit auto-convert");
+            Marshal.ReleaseComObject(client);
+        }
+        client = Endpoints.Client(id);
+        var pcm16 = Endpoints.Pcm16(source.Rate);
+        int hr2 = client.Initialize(0, Endpoints.AutoConvert | Endpoints.EventCallback, 300_000, 0, pcm16, IntPtr.Zero);
+        Marshal.FreeHGlobal(pcm16);
+        if (hr2 < 0) { Marshal.ReleaseComObject(client); Marshal.ThrowExceptionForHR(hr2); }
+        Format = $"{source.Rate} Hz, 1 ch, int16 (auto-convert)";
+        return (client, new DeviceFormatter(source.Rate, source.Rate, 1, false, 2));
+    }
+
     void Run()
     {
         IAudioClient2? client = null;
@@ -485,42 +529,37 @@ sealed class DeviceRender(string? deviceId, JitterBuffer source, string label) :
         {
             var id = deviceId ?? Endpoints.DefaultId(Endpoints.Flow.Render) ?? throw new InvalidOperationException("no output device");
             Name = Endpoints.All(Endpoints.Flow.Render).FirstOrDefault(d => d.Id == id)?.Name ?? label;
-            client = Endpoints.Client(id);
-            var fmt = Endpoints.Pcm16(source.Rate);
-            int hr = client.Initialize(0, Endpoints.AutoConvert | Endpoints.EventCallback, 300_000 /* 30 ms */, 0, fmt, IntPtr.Zero);
-            Marshal.FreeHGlobal(fmt);
-            Marshal.ThrowExceptionForHR(hr);
+            (client, var conv) = Open(id);
             client.GetBufferSize(out var size);
             using var evt = new AutoResetEvent(false);
             Marshal.ThrowExceptionForHR(client.SetEventHandle(evt.SafeWaitHandle.DangerousGetHandle()));
             var iid = typeof(IAudioRenderClient).GUID;
             Marshal.ThrowExceptionForHR(client.GetService(ref iid, out var s));
             var render = (IAudioRenderClient)s;
-            var f = new float[size];
-            var pcm = new short[size];
+            var bytes = new byte[size * conv!.BytesPerFrame];
             // Pre-fill with silence so the first event comes immediately.
-            if (render.GetBuffer(size, out var d0) == 0) { Marshal.Copy(pcm, 0, d0, (int)size); render.ReleaseBuffer(size, 0); }
+            if (render.GetBuffer(size, out var d0) == 0) render.ReleaseBuffer(size, 2 /* AUDCLNT_BUFFERFLAGS_SILENT */);
             Marshal.ThrowExceptionForHR(client.Start());
-            Log.Write($"render: {label} on {Name}, buffer {size} frames");
+            Log.Write($"render: {label} on {Name}, {Format}, buffer {size} frames");
+            Opened?.Invoke();
             while (running)
             {
                 if (!evt.WaitOne(200)) continue;
                 Marshal.ThrowExceptionForHR(client.GetCurrentPadding(out var padding));
                 int room = (int)(size - padding);
                 if (room <= 0) continue;
-                var span = f.AsSpan(0, room);
-                source.Read(span);
-                for (int i = 0; i < room; i++) pcm[i] = (short)Math.Clamp((int)(span[i] * 32767f), -32768, 32767);
+                conv.Fill(b => source.Read(b), room, bytes);
                 Marshal.ThrowExceptionForHR(render.GetBuffer((uint)room, out var data));
-                Marshal.Copy(pcm, 0, data, room);
+                Marshal.Copy(bytes, 0, data, room * conv.BytesPerFrame);
                 render.ReleaseBuffer((uint)room, 0);
             }
             client.Stop();
         }
         catch (Exception e)
         {
-            Log.Write($"render {label}: failed 0x{e.HResult:X8} {e.Message}");
-            if (running) Failed?.Invoke($"{label}: 0x{e.HResult:X8}");
+            Error = $"0x{e.HResult:X8} {e.Message}";
+            Log.Write($"render {label}: failed {Error}");
+            Failed?.Invoke($"{Name}: {Error}");
         }
         finally { if (client is not null) Marshal.ReleaseComObject(client); }
     }

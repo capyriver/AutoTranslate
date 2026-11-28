@@ -75,6 +75,43 @@ await Test("resampler: 48k sine -> 16k keeps frequency and level, chunked == who
     await Task.CompletedTask;
 });
 
+await Test("device formatter: 24k mono tone -> 48k stereo float / 44.1k int16 / 24-bit, level and pitch kept", async () =>
+{
+    foreach (var (rate, ch, fl, bps) in new[] { (48000, 2, true, 4), (44100, 2, false, 2), (48000, 6, false, 3), (24000, 1, false, 4) })
+    {
+        var buf = new JitterBuffer(24000);
+        buf.Push(Player_Tone(1.0, 440, 24000)); buf.MarkEnd();
+        var f = new DeviceFormatter(24000, rate, ch, fl, bps);
+        var bytes = new byte[rate / 100 * f.BytesPerFrame];
+        var left = new List<float>();
+        for (int p = 0; p < 90; p++)
+        {
+            int frames = rate / 100 - (p % 3);       // devices ask for uneven amounts
+            f.Fill(b => buf.Read(b), frames, bytes);
+            for (int i = 0; i < frames; i++)
+            {
+                int o = i * f.BytesPerFrame;
+                float l = fl ? BitConverter.ToSingle(bytes, o) : bps == 2 ? BitConverter.ToInt16(bytes, o) / 32767f
+                    : bps == 4 ? BitConverter.ToInt32(bytes, o) / 2147483647f : ((bytes[o] | bytes[o + 1] << 8 | (sbyte)bytes[o + 2] << 16) / 8388607f);
+                int o2 = o + (ch - 1) * bps;
+                float r = fl ? BitConverter.ToSingle(bytes, o2) : bps == 2 ? BitConverter.ToInt16(bytes, o2) / 32767f
+                    : bps == 4 ? BitConverter.ToInt32(bytes, o2) / 2147483647f : ((bytes[o2] | bytes[o2 + 1] << 8 | (sbyte)bytes[o2 + 2] << 16) / 8388607f);
+                Assert(Math.Abs(l - r) < 1e-4, "channels differ");
+                left.Add(l);
+            }
+        }
+        var mid = left.Skip(rate / 5).Take(rate / 2).ToArray();
+        var rms = Pcm.Rms(mid);
+        Assert(Math.Abs(rms - 0.25 / Math.Sqrt(2)) < 0.02, $"{rate}/{ch}/{bps}: rms {rms}");
+        int zc = 0; for (int i = 1; i < mid.Length; i++) if (mid[i - 1] < 0 && mid[i] >= 0) zc++;
+        Assert(Math.Abs(zc - 440 * 0.5) < 4, $"{rate}/{ch}/{bps}: zero crossings {zc}");
+    }
+    await Task.CompletedTask;
+});
+
+static short[] Player_Tone(double seconds, double hz, int rate) =>
+    Enumerable.Range(0, (int)(seconds * rate)).Select(i => (short)(0.25 * Math.Sin(2 * Math.PI * hz * i / rate) * 32767)).ToArray();
+
 await Test("agc + limiter: quiet speech raised, loud never clips", async () =>
 {
     var agc = new Agc();

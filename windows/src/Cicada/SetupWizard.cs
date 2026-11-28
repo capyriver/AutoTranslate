@@ -227,7 +227,8 @@ sealed class SetupWizard : Window
         var phones = new Select(new[] { ("", S.T("common.default")) }.Concat(svc.Platform.Outputs().Where(d => !d.IsVirtualCable).Select(d => (d.Id, d.Name))), svc.Config.HeadphonesId ?? "");
         phones.Changed += v => { svc.Config.HeadphonesId = string.IsNullOrEmpty(v) ? null : v; svc.Save(); };
         var test = new Btn(S.T("dev.test"), "secondary", "play");
-        test.Click += () => Player.Play(Player.Tone(), 24000, svc.Config.HeadphonesId);
+        var testStatus = Ui.Text("", 12, "Text3", wrap: TextWrapping.Wrap);
+        test.Click += () => { testStatus.Text = "…"; Player.Play(Player.Tone(), 24000, svc.Config.HeadphonesId, m => testStatus.Text = m); };
         var meter = new Meter();
         var micCap = new MicCapture(svc.Config.MicrophoneId);
         double lvl = 0;
@@ -240,7 +241,7 @@ sealed class SetupWizard : Window
         body.Unloaded += (_, _) => { t.Stop(); micCap.Stop(); };
         return Page(S.T("setup.audio"), S.T("dev.howto"),
             Ui.Card(Ui.Col(8, Ui.Text(S.T("dev.vmic"), 13, "Text", FontWeights.SemiBold), cable, install)),
-            Ui.Card(Ui.Col(8, PageKit.Field(S.T("dev.mic"), mic), meter, PageKit.Field(S.T("dev.headphones"), phones), test)));
+            Ui.Card(Ui.Col(8, PageKit.Field(S.T("dev.mic"), mic), meter, PageKit.Field(S.T("dev.headphones"), phones), test, testStatus)));
     }
 
     FrameworkElement Voice()
