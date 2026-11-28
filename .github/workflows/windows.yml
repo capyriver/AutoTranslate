@@ -224,6 +224,26 @@ jobs:
             dist/out/CapyTranslate.exe
             dist/out/CapyTranslate-Setup-x64.exe
 
+  preview-release:
+    # Commit message with [preview]: publish the exe and installer that just passed e2e (no offline package).
+    if: contains(github.event.head_commit.message, '[preview]')
+    needs: e2e
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: capytranslate-windows-x64, path: out }
+      - name: Publish pre-release
+        env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        run: |
+          set -e
+          cd out
+          sha256sum CapyTranslate.exe CapyTranslate-Setup-x64.exe > checksums.txt
+          tag="preview-${GITHUB_SHA::7}"
+          printf 'CapyTranslate для Windows 10/11 x64.\n\n- **CapyTranslate-Setup-x64.exe** — установщик (без прав администратора).\n- **CapyTranslate.exe** — запуск без установки.\n\nПри первом запуске: выбор CPU или GPU и загрузка моделей с проверкой SHA-256.\nЭта сборка прошла полную проверку на чистом Windows (run %s).\n' "$GITHUB_RUN_NUMBER" > notes.md
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "CapyTranslate preview ${GITHUB_SHA::7}" --notes-file notes.md \
+            CapyTranslate.exe CapyTranslate-Setup-x64.exe checksums.txt
+
   release:
     if: contains(github.event.head_commit.message, '[release]')
     needs: e2e
