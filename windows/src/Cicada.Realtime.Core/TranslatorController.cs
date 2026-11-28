@@ -248,7 +248,9 @@ public sealed class TranslatorController
                 remote = platform.OpenRemoteCapture(cfg.RemoteApp);
                 phonesOut = platform.OpenOutput(cfg.HeadphonesId, IncomingAudio);
                 if (cable is not null) cableOut = platform.OpenOutput(cable.Id, OutgoingAudio);
-                if (cfg.MonitorMyTranslation) monitorOut = platform.OpenOutput(cfg.HeadphonesId, MonitorAudio);
+                // Always open: "hear my own translation" can be switched on while translating (the
+                // pushes are gated by the live setting; an empty buffer renders silence).
+                monitorOut = platform.OpenOutput(cfg.HeadphonesId, MonitorAudio);
                 remoteVolume = platform.RemoteVolume(cfg.RemoteApp);
                 remoteVolume?.Set(cfg.MuteOriginalIncoming ? 0 : cfg.OriginalVolume);
                 s.Detail = $"{mic.Name} → {cable?.Name ?? "—"} · {remote.Name} → {phonesOut.Name}";
