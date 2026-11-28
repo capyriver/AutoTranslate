@@ -63,6 +63,7 @@ class Runtime:
         self.plan: dict = {}
         self.errors: list[str] = []
         self.error_kind: str | None = None
+        self.tts_reason = ""
         # Safe GPU mode (after a CUDA fault): recognition and translation stay on the GPU, the voice
         # is the Windows one. CICADA_SAFE_GPU=1 is set by the app when it restarts the engine.
         self.safe_gpu = os.environ.get("CICADA_SAFE_GPU") == "1"
@@ -77,6 +78,8 @@ class Runtime:
 
     def _step(self, step: str, status: str, detail: str = "") -> None:
         self.progress.append({"step": step, "status": status, "detail": detail, "t": time.time()})
+        if step == "tts" and status in ("skip", "error"):
+            self.tts_reason = detail
         print(f"[{step}] {status} {detail}", file=sys.stderr, flush=True)
 
     # ---------------------------------------------------------------------------------------------
@@ -86,6 +89,7 @@ class Runtime:
                 return self.status()
             self.unload_locked()
             self.state, self.mode, self.progress, self.errors, self.error_kind = "loading", mode, [], [], None
+            self.tts_reason = ""
             self.sched = Scheduler(on_error=self._lane_error)
             cuda = bool(self.hw.get("cuda")) and not self.force_cpu
             self.plan = hw.plan(mode, hw.usable_vram_mb(self.hw), cuda)
@@ -251,7 +255,7 @@ class Runtime:
             device = "cpu" if self.safe_gpu or plan.get("asr_device") != "cuda" else plan.get("fast_device", "cpu")
             if self._load_fast_tts(device):
                 return
-            self._step("tts", "skip", "the Windows voice speaks")
+            self._step("tts", "fallback", "the Windows voice speaks")
             self.tts = SilentFallbackTTS()
             return
         path = self.p("tts", "Qwen3-TTS-12Hz-0.6B-Base")
@@ -302,6 +306,7 @@ class Runtime:
             except Exception as e:  # noqa: BLE001
                 msg = f"{type(e).__name__}: {e}"
                 self._step("warmup", "tts", "failed: " + msg)
+                self.tts_reason = "fast voice warm-up failed: " + msg.splitlines()[0]
                 if is_cuda_fault(e):
                     raise CudaFault("voice synthesis on the GPU failed: " + msg.splitlines()[0]) from e
                 self.tts = SilentFallbackTTS()
@@ -346,7 +351,7 @@ class Runtime:
     def status(self) -> dict:
         return {
             "state": self.state, "mode": self.mode, "plan": self.plan, "progress": self.progress,
-            "error_kind": self.error_kind, "safe_gpu": self.safe_gpu,
+            "error_kind": self.error_kind, "safe_gpu": self.safe_gpu, "tts_reason": self.tts_reason,
             "errors": self.errors[-5:], "hardware": self.hw,
             "models": {
                 "asr": getattr(self.asr, "label", None),

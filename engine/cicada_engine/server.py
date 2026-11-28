@@ -181,7 +181,14 @@ def create_app(rt: Runtime, token: str, on_shutdown=None) -> FastAPI:
             r = await asyncio.to_thread(rt.asr.transcribe, x16, None, None, 2)
             transcript = r.text
         if getattr(rt.tts, "name", "") == "system":
-            raise HTTPException(409, "voice cloning is unavailable: no neural voice is loaded (the Windows voice is speaking)")
+            # No neural voice right now: keep the consented recording so the profile is built
+            # automatically as soon as a neural voice loads (next START), and say why.
+            await asyncio.to_thread(rt.voices.create, id, x16, 16000, transcript or None, False, True)
+            with rt.voices.lock:
+                rt.voices.voices.pop(id, None)
+            return {"id": id, "mode": "pending", "seconds": round(len(x16) / 16000, 1), "transcript": transcript,
+                    "build_ms": 0, "pending": True,
+                    "reason": getattr(rt, "tts_reason", "") or "no neural voice is loaded"}
         v = await asyncio.to_thread(rt.voices.create, id, x16, 16000, transcript or None, True, True)
         return {"id": id, "mode": v.mode, "seconds": round(v.seconds, 1), "transcript": transcript,
                 "build_ms": round(getattr(v, "build_seconds", 0) * 1000)}

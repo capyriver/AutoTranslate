@@ -86,11 +86,12 @@ public sealed class Provisioner(AppPaths paths, Action<string>? log = null)
         if (!asr.Any(a => File.Exists(Path.Combine(m, "asr", a, "model.bin")))) missing.Add("asr/whisper-large-v3-turbo");
         foreach (var p in new[] { "opus-mt-ru-en", "opus-mt-en-ru" })
             if (!File.Exists(Path.Combine(m, "mt", p, "model.bin"))) missing.Add("mt/" + p);
-        // The fast voice is what ULTRA FAST (the default) speaks with: required for it.
-        if (!File.Exists(Path.Combine(m, "tts", "openvoice", "converter", "checkpoint.pth")) || !Directory.Exists(Path.Combine(m, "tts", "piper")))
-        {
-            if (mode == PerformanceMode.UltraFast) missing.Add("tts/fast-voice"); else notes.Add("fast voice missing");
-        }
+        // The fast voice is what ULTRA FAST speaks with and what every other mode falls back to
+        // (CPU, safe GPU mode): required in all modes, or cloning silently becomes the Windows voice.
+        if (!File.Exists(Path.Combine(m, "tts", "openvoice", "converter", "checkpoint.pth"))
+            || !Directory.Exists(Path.Combine(m, "tts", "piper"))
+            || Directory.GetFiles(Path.Combine(m, "tts", "piper"), "*.onnx", SearchOption.AllDirectories).Length < 4)
+            missing.Add("tts/fast-voice");
         if (!File.Exists(Path.Combine(m, "tts", "Qwen3-TTS-12Hz-0.6B-Base", "model.safetensors"))) notes.Add("Qwen3-TTS missing: the fast voice speaks");
         if (mode != PerformanceMode.UltraFast && !File.Exists(Path.Combine(m, "llm", "Qwen3-4B-Instruct-2507-Q4_K_M.gguf"))) notes.Add("llm missing: opus-mt will translate");
         return new InstallCheck(rt, eng, missing, notes);

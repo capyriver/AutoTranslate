@@ -223,8 +223,13 @@ sealed class VoiceStudioPage : Grid, IDisposable
             await File.WriteAllBytesAsync(Path.Combine(VoicesDir, id + ".wav"), wav);   // reference for similarity checks
             svc.Config.MyVoiceProfile = id;
             svc.Save();
-            status.Text = $"✓ {id} · {r["seconds"]} s · {r["build_ms"]} ms";
             LoadProfiles();
+            if (r["pending"]?.GetValue<bool>() == true)
+            {
+                status.Text = S.T("voice.pending") + r["reason"];
+                return;
+            }
+            status.Text = $"✓ {id} · {r["seconds"]} s · {r["build_ms"]} ms";
             await Preview(id);
         }
         catch (Exception e) { status.Text = e.Message; }
