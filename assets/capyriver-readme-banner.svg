@@ -1,51 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="400" viewBox="0 0 1280 400" role="img" aria-label="AutoTranslate · Automatic translation project.">
-  <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1E140F"/>
-      <stop offset="1" stop-color="#3A2418"/>
-    </linearGradient>
-    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#E39A6F"/>
-      <stop offset="1" stop-color="#C97752"/>
-    </linearGradient>
-    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
-      <path d="M32 0H0V32" fill="none" stroke="#FFFFFF" stroke-opacity="0.04"/>
-    </pattern>
-  </defs>
-  <rect width="1280" height="400" fill="url(#sky)"/>
-  <rect width="1280" height="400" fill="url(#grid)"/>
-  <circle cx="1080" cy="80" r="220" fill="#C97752" opacity="0.10"/>
-  <circle cx="1180" cy="360" r="160" fill="#E39A6F" opacity="0.08"/>
-
-  <!-- title (textLength pins widths so any fallback font fits) -->
-  <text x="80" y="170" textLength="624" lengthAdjust="spacingAndGlyphs" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="84" font-weight="800" fill="#FFF6EE">Auto<tspan fill="url(#accent)">Translate</tspan></text>
-  <text x="84" y="222" textLength="450" lengthAdjust="spacingAndGlyphs" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" fill="#E8D5C7">Automatic translation project.</text>
-  <text x="84" y="262" textLength="600" lengthAdjust="spacingAndGlyphs" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="22" fill="#B89A87">Project placeholder · no implementation published yet</text>
-  <rect x="84" y="294" width="452" height="50" rx="25" fill="#120C09" stroke="#C97752" stroke-opacity="0.7"/>
-  <g transform="translate(106 307)" fill="#FFD9C2">
-    <path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/>
-  </g>
-  <text x="142" y="326" textLength="372" lengthAdjust="spacingAndGlyphs" font-family="JetBrains Mono, Consolas, Menlo, monospace" font-size="20" fill="#FFD9C2">github.com/<tspan fill="#E39A6F" font-weight="700">capyriver</tspan>/AutoTranslate</text>
-
-  <!-- browser mock -->
-  <g transform="translate(860 70)">
-    <rect width="340" height="250" rx="20" fill="#FFF6EE"/>
-    <rect width="340" height="44" rx="20" fill="#2B1D16"/>
-    <rect y="24" width="340" height="20" fill="#2B1D16"/>
-    <circle cx="26" cy="22" r="7" fill="#FF6B5E"/>
-    <circle cx="50" cy="22" r="7" fill="#FFC24B"/>
-    <circle cx="74" cy="22" r="7" fill="#53D769"/>
-    <rect x="98" y="12" width="222" height="20" rx="10" fill="#4A3529"/>
-    <text x="112" y="27" font-family="Consolas, Menlo, monospace" font-size="12" fill="#E8D5C7">PROJECT STATUS</text>
-    <rect x="24" y="66" width="190" height="14" rx="7" fill="#E7D3C4"/>
-    <rect x="24" y="90" width="260" height="10" rx="5" fill="#F0E2D7"/>
-    <rect x="24" y="108" width="230" height="10" rx="5" fill="#F0E2D7"/>
-    <rect x="24" y="136" width="120" height="34" rx="9" fill="#C97752"/>
-    <text x="40" y="158" font-family="Consolas, Menlo, monospace" textLength="80" lengthAdjust="spacingAndGlyphs" font-size="15" fill="#FFFFFF">Source</text>
-    <rect x="156" y="136" width="160" height="34" rx="9" fill="#FFFFFF" stroke="#D9BBA6"/>
-    <text x="168" y="158" font-family="Consolas, Menlo, monospace" textLength="118" lengthAdjust="spacingAndGlyphs" font-size="15" fill="#8B5A3C">Docs</text>
-    <rect x="24" y="186" width="292" height="44" rx="10" fill="#F6EAE0"/>
-    <text x="38" y="213" font-family="Consolas, Menlo, monospace" textLength="230" lengthAdjust="spacingAndGlyphs" font-size="14" fill="#6E4329">Coming later</text>
-    <path d="M128 152 L128 186 L136 178 L142 191 L148 188 L142 175 L153 174 Z" fill="#FFFFFF" stroke="#2B1D16" stroke-width="3" stroke-linejoin="round"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title summary">
+<title id="title">AutoTranslate</title><desc id="summary">Automatic translation. Concept and documentation · no app yet.</desc>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#211819"/><stop offset="1" stop-color="#10131b"/></linearGradient><radialGradient id="glow"><stop stop-color="#add8b7" stop-opacity=".20"/><stop offset="1" stop-color="#add8b7" stop-opacity="0"/></radialGradient><pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.4" fill="#fff" opacity=".12"/></pattern></defs>
+<rect width="1200" height="560" rx="32" fill="url(#bg)"/><rect x="1" y="1" width="1198" height="558" rx="31" fill="none" stroke="#f8d7bf" stroke-opacity=".22"/>
+<ellipse cx="872" cy="272" rx="325" ry="263" fill="url(#glow)"/><rect x="688" y="104" width="356" height="347" rx="44" fill="url(#dots)"/>
+<rect x="759" y="151" width="267" height="258" rx="36" fill="#130f17" fill-opacity=".72" stroke="#add8b7" stroke-opacity=".45" stroke-width="2"/><rect x="773" y="165" width="239" height="230" rx="26" fill="none" stroke="#add8b7" stroke-opacity=".12"/>
+<g transform="translate(799 193) scale(.765)" stroke="#add8b7" color="#add8b7" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M36 49h99a14 14 0 0 1 14 14v59a14 14 0 0 1-14 14H83l-29 17v-17H36a14 14 0 0 1-14-14V63a14 14 0 0 1 14-14Z"/><path d="M103 153v24a13 13 0 0 0 13 13h48l28 14v-14h14a13 13 0 0 0 13-13v-57a13 13 0 0 0-13-13h-37"/><path d="M62 112 83 73l20 39M69 100h27m47 53h48m-24-13v13m-13 9 25 17m3-26c-7 12-15 20-30 27"/></g>
+<g font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif">
+<rect x="183" y="162" width="31" height="4" rx="2" fill="#add8b7"/><text x="225" y="170" fill="#add8b7" font-size="21" font-weight="700" letter-spacing="2">PROJECT PLACEHOLDER</text>
+<text x="178" y="273" fill="#fff8f1" font-size="62" font-weight="800" letter-spacing="-2">AutoTranslate</text>
+<text x="183" y="330" fill="#f3e5e2" font-size="32" font-weight="650">Automatic translation</text>
+<text x="183" y="378" fill="#cdbec0" font-size="24">Concept and documentation · no app yet</text>
+</g></svg>
