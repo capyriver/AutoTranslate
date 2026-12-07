@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/capyriver-readme-banner.svg" width="100%" alt="AutoTranslate: Automatic translation project." />
+  <img src="assets/capyriver-readme-banner-classic.svg" width="100%" alt="AutoTranslate: Automatic translation project." />
 </p>
 
 <p align="center"><strong>Automatic translation project.</strong><br />Project placeholder · no implementation published yet</p>
